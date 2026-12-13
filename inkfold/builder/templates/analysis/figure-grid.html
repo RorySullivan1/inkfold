@@ -26,6 +26,7 @@
     source, source_parts, disclosure — the copy shared by every panel
 #}
 {% from "common/notes.html" import marked with context %}
+{% from "common/alt-text.html" import alt_type with context %}
 {% if subtitle %}
 <p class="subtitle" style="font-family: {{ font.body }}; font-size: {{ size.type.secondary }}px; font-style: italic; color: {{ theme.text.secondary }}; margin: 0 0 {% if qualifier %}0{% else %}{{ size.space.subtitle_gap }}px{% endif %} 0; line-height: {{ size.type.secondary_line | percent }};">{{ subtitle | escape_html }}</p>
 {% endif %}
@@ -44,7 +45,7 @@
 {% for panel in row %}
           <td class="stack-column"{% if panel.anchor %} id="{{ panel.anchor | escape_html }}"{% endif %} width="{{ share }}%" valign="top" style="width: {{ share }}%; vertical-align: top; padding: {% if panel.gap %}0 0 {{ size.space.block_gap }}px 0{% else %}0{% endif %};">
             <p style="font-family: {{ font.label }}; font-size: {{ size.type.label }}px; font-weight: bold; color: {{ theme.text.secondary }}; margin: 0 0 {{ size.space.caption_gap }}px 0; line-height: {{ size.type.body_line | percent }};">{{ panel.title | escape_html }}</p>
-            {% if panel.link_url %}<a href="{{ panel.link_url | escape_html }}" style="text-decoration: none; border: 0;">{% endif %}<img src="{{ panel.src | escape_html }}" alt="{{ panel.alt | escape_html }}" width="{{ panel.width }}" style="display: block; width: 100%; max-width: {{ panel.width }}px; height: auto; border: {% if panel.bordered %}1px solid {{ theme.palette.rule }}{% else %}0{% endif %};{% if panel.link_url %} outline: none; text-decoration: none;{% endif %}">{% if panel.link_url %}</a>{% endif %}
+            {% if panel.link_url %}<a href="{{ panel.link_url | escape_html }}" style="text-decoration: none; border: 0;">{% endif %}<img src="{{ panel.src | escape_html }}" alt="{{ panel.alt | escape_html }}" width="{{ panel.width }}" style="display: block; width: 100%; max-width: {{ panel.width }}px; height: auto; border: {% if panel.bordered %}1px solid {{ theme.palette.rule }}{% else %}0{% endif %};{% if panel.link_url %} outline: none; text-decoration: none;{% endif %} {{ alt_type(theme.text.secondary) }}">{% if panel.link_url %}</a>{% endif %}
 {% if panel.legend %}
             {{ panel.legend }}
 {% endif %}

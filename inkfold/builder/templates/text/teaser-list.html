@@ -22,8 +22,9 @@
     rows     — Lists of dicts: title, url, date, summary, image {src, alt, width, url}, tags
 #}
 {% from "common/badge.html" import badge, badge_type with context %}
+{% from "common/alt-text.html" import alt_type with context %}
 {% macro thumb(image) -%}
-<a href="{{ image.url | escape_html }}" style="text-decoration: none; border: 0;"><img src="{{ image.src | escape_html }}" alt="{{ image.alt | escape_html }}" width="{{ image.width }}" style="display: block; width: 100%; max-width: {{ image.width }}px; height: auto; border: 0;"></a>
+<a href="{{ image.url | escape_html }}" style="text-decoration: none; border: 0;"><img src="{{ image.src | escape_html }}" alt="{{ image.alt | escape_html }}" width="{{ image.width }}" style="display: block; width: 100%; max-width: {{ image.width }}px; height: auto; border: 0; {{ alt_type(theme.text.secondary) }}"></a>
 {%- endmacro %}
 {% macro copy(teaser) -%}
 {% if teaser.date %}

@@ -1,3 +1,4 @@
+{% from "common/alt-text.html" import alt_type with context %}
           {# ══════════════════════════════════════════ #}
           <!-- HEADER: Background image + text overlay   -->
           {# ══════════════════════════════════════════ #}
@@ -89,11 +90,11 @@
                          gated together so the mso and non-mso halves cannot diverge. #}
                       {% if logo_url %}
                       <!--[if mso]>
-                      <img src="{{ logo_url | escape_html }}" width="{{ logo_width }}" alt="{{ logo_alt | escape_html }}" style="display:block;">
+                      <img src="{{ logo_url | escape_html }}" width="{{ logo_width }}" alt="{{ logo_alt | escape_html }}" style="display:block; {{ alt_type(banner_palette.subtitle) }}">
                       <![endif]-->
                       <!--[if !mso]><!-->
                       <img src="{{ logo_url | escape_html }}" width="{{ logo_width }}" alt="{{ logo_alt | escape_html }}"
-                           style="display:block; max-width:{{ logo_width }}px; height:auto;">
+                           style="display:block; max-width:{{ logo_width }}px; height:auto; {{ alt_type(banner_palette.subtitle) }}">
                       <!--<![endif]-->
                       {% endif %}
                     </td>
