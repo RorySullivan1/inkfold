@@ -139,6 +139,62 @@ class TestTheGallery:
             outlook_render.render_gallery(["nope"], tmp_path, FakeOutlook())
 
 
+def _word_rules(path: Path, tops: list[float]) -> None:
+    """A PDF drawn as Word exports a ruled cell: a fill, a 0.8px rule, the next fill against it."""
+    pdfium = pytest.importorskip("pypdfium2", reason='rasterising is the "[qa]" extra')
+    raw = pytest.importorskip("pypdfium2.raw", reason='rasterising is the "[qa]" extra')
+    pt = 0.75
+    pdf = pdfium.PdfDocument.new()
+    height = 400 * pt
+    page = pdf.new_page(100 * pt, height)
+
+    def rect(top: float, tall: float, rgb: tuple[int, int, int]) -> None:
+        shape = raw.FPDFPageObj_CreateNewRect(0, height - (top + tall) * pt, 100 * pt, tall * pt)
+        raw.FPDFPageObj_SetFillColor(shape, *rgb, 255)
+        raw.FPDFPath_SetDrawMode(shape, raw.FPDF_FILLMODE_WINDING, False)
+        raw.FPDFPage_InsertObject(page.raw, shape)
+
+    for top in tops:
+        rect(top - 40, 40, (255, 255, 255))
+        rect(top, 0.8, (0xD6, 0xD2, 0xCB))
+        rect(top + 0.8, 5.6, (255, 255, 255))
+    raw.FPDFPage_GenerateContent(page.raw)
+    pdf.save(str(path))
+
+
+class TestTheRaster:
+    """#494: Word's hairlines survive the raster wherever they fall on the pixel grid."""
+
+    #: Each rule's offset within its pixel; .73 is where a fact list's rule sat in organised_layout.
+    TOPS = [50.0, 100.25, 150.5, 200.73, 250.9]
+
+    def test_every_hairline_is_drawn(self, tmp_path: Path):
+        pil = pytest.importorskip("PIL.Image", reason='rasterising is the "[qa]" extra')
+        pdf = tmp_path / "rules.pdf"
+        _word_rules(pdf, self.TOPS)
+        (png,) = outlook_render.rasterise(pdf)
+        image = pil.open(png).convert("L")
+        assert image.size == (100, 400), "still one pixel per CSS px"
+        for top in self.TOPS:
+            darkest = min(image.getpixel((50, y)) for y in range(int(top) - 1, int(top) + 3))
+            assert darkest <= 240, f"the rule at {top}px is gone: its darkest pixel is {darkest}"
+
+    def test_the_one_to_one_raster_lost_them(self, tmp_path: Path, monkeypatch):
+        """The test above fails without supersampling: two of the five rules vanish."""
+        pil = pytest.importorskip("PIL.Image", reason='rasterising is the "[qa]" extra')
+        monkeypatch.setattr(outlook_render, "SUPERSAMPLE", 1)
+        pdf = tmp_path / "rules.pdf"
+        _word_rules(pdf, self.TOPS)
+        (png,) = outlook_render.rasterise(pdf)
+        image = pil.open(png).convert("L")
+        lost = [
+            top
+            for top in self.TOPS
+            if min(image.getpixel((50, y)) for y in range(int(top) - 1, int(top) + 3)) == 255
+        ]
+        assert lost == [200.73, 250.9]
+
+
 class TestConnecting:
     def test_a_one_file_viewer_is_refused_by_name_before_any_call(self, monkeypatch):
         monkeypatch.setattr(

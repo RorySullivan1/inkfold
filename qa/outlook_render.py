@@ -64,6 +64,11 @@ MARGIN_PT = 18
 #: Raster scale: a PDF point is 1/72 in and a CSS px 1/96, so 4/3 shows each px as one.
 SCALE = 4 / 3
 
+#: Each page is drawn this many times larger and averaged back to ``SCALE`` (#494). Word
+#: exports a 1px border as a 0.8px rectangle, the next cell's fill drawn against it; at 1:1
+#: the two shared a pixel, anti-aliasing mixed them, and the border often vanished.
+SUPERSAMPLE = 4
+
 
 def render_email(email: Document, name: str, out_dir: Path, outlook: Any) -> Path:
     """
@@ -109,7 +114,8 @@ def rasterise(pdf: Path) -> list[Path]:
     try:
         for index in range(len(document)):
             path = pdf.with_name(f"{pdf.stem}-p{index + 1}.png")
-            document[index].render(scale=SCALE).to_pil().save(path)
+            image = document[index].render(scale=SCALE * SUPERSAMPLE).to_pil()
+            image.reduce(SUPERSAMPLE).save(path)
             pages.append(path)
     finally:
         document.close()

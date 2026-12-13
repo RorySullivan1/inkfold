@@ -9,10 +9,11 @@
     author_job_title — Job title or role
     author_email     — Contact email
 #}
+{% from "common/mso-guard.html" import mso_open, mso_close with context %}
 {% if subtitle %}
 <p class="subtitle"{% if align %} align="{{ align | escape_html }}"{% endif %} style="font-family: {{ font.body }}; font-size: {{ size.type.secondary }}px; font-style: italic; color: {{ theme.text.secondary }}; margin: 0 0 {{ size.space.subtitle_gap }}px 0; line-height: {{ size.type.secondary_line | percent }};{% if align %} text-align:{{ align }};{% endif %}">{{ subtitle | escape_html }}</p>
 {% endif %}
-<table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="border-collapse: collapse; border-top: 1px solid {{ theme.palette.rule_subtle }}; padding-top: {{ size.component.author_rule_gap }}px; margin-top: 0;">
+{{ mso_open() }}<table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="border-collapse: collapse; border-top: 1px solid {{ theme.palette.rule_subtle }}; padding-top: {{ size.component.author_rule_gap }}px; margin-top: 0;">
   <tr>
     <td{% if align %} align="{{ align | escape_html }}"{% endif %} style="padding-top: {{ size.component.author_rule_gap }}px; padding-bottom: 0;{% if align %} text-align:{{ align }};{% endif %}">
       <p style="font-family: {{ font.heading }}; font-size: {{ size.type.body }}px; font-weight: bold; color: {{ theme.text.heading }}; margin: 0 0 {{ size.component.author_name_gap }}px 0; line-height: {{ size.type.heading_line | percent }};">{{ author_name | escape_html }}</p>
@@ -21,4 +22,4 @@
 {% endif %}
     </td>
   </tr>
-</table>
+</table>{{ mso_close() }}

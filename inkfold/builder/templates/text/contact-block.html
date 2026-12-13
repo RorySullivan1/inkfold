@@ -1,5 +1,6 @@
 {# CONTACT CALL-TO-ACTION — a body component (was the footer's contact card). #}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+{% from "common/mso-guard.html" import mso_open, mso_close with context %}
+{{ mso_open() }}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
        style="border:1px solid {{ theme.palette.rule }}; border-radius:4px;">
   <tr>
     <td{% if align %} align="{{ align | escape_html }}"{% endif %} style="padding:{{ size.component.contact_pad_y }}px {{ size.component.contact_pad_x }}px;{% if align %} text-align:{{ align }};{% endif %}">
@@ -14,4 +15,4 @@
       {% set button_url, button_label = contact_url, contact_cta_label %}{% include "common/cta.html" %}
     </td>
   </tr>
-</table>
+</table>{{ mso_close() }}
