@@ -62,9 +62,12 @@ Defects common to most emails are listed once rather than in every row:
   Outlook-only guard. Covered border segments across the gallery went from 44 to 7, none of
   the 7 in the issue's list (`evidence/v0.9.0/494/`, and `design-axes.md` for the 7). The 1:1
   page images in `outlook-classic/` predate the fix.
-- **#500**: an image that does not load shows its alt text in the client's default font, which
-  on kitchen_sink's masthead is dark on dark. Its masthead background, logo and footer mark are
-  hosted; since the owner's review they are served from this repository
+- **#500, fixed**: an image that did not load showed its alt text in the client's default font,
+  which on kitchen_sink's masthead was dark on dark. Every `img` now sets the label face, a size
+  and an ink chosen for its ground: the logo's alt text reads 10.4:1 on the band, where it read
+  1.25:1, in Chromium with images blocked (`evidence/v0.9.0/500/`). Whether classic Outlook's
+  placeholder for a blocked picture takes the style is not yet checked. The masthead background,
+  logo and footer mark are hosted; since the owner's review they are served from this repository
   (`qa/fixtures/hosted/`, via `raw.githubusercontent.com`), so they load in a real inbox once
   the branch is on `main`. `image_matrix` keeps `cdn.example.com` for an image that never loads.
 - **#501, dark mode**: the prose turned dark on the grounds new Outlook darkened. The skeleton
@@ -91,7 +94,7 @@ Defects common to most emails are listed once rather than in every row:
 | Email | Classic Outlook | New Outlook | Gmail web | Gmail app | Apple Mail | Dark mode |
 |---|---|---|---|---|---|---|
 | minimal | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
-| kitchen_sink | #489 #492 #493 #494 fixed; cosmetic #496 #500 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
+| kitchen_sink | #489 #492 #493 #494 #500 fixed; cosmetic #496 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | custom_banner | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | custom_footer | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | image_matrix | OK (its two hosted images point at a host that cannot load) | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |

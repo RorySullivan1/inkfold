@@ -1,0 +1,15 @@
+{#
+  ALT TEXT (#500) — the type an image's alt text is set in when the image does
+  not load: blocked, as remote pictures are by default in classic Outlook, or
+  dead. An img that sets no type leaves its alt text to the client's default,
+  a large dark serif, which on the masthead's band was dark on dark. So every
+  img a template emits carries these declarations in its own style, with an
+  ink chosen for the ground the image sits on.
+
+  alt_type(ink, fine=False) — ink reads on the image's ground; fine sets the
+                              text at micro, the footer's size, where secondary
+                              would outweigh the copy around it.
+#}
+{% macro alt_type(ink, fine=False) -%}
+font-family:{{ font.label }}; font-size:{{ size.type.micro if fine else size.type.secondary }}px; line-height:{{ size.type.secondary_line | percent }}; color:{{ ink }};
+{%- endmacro %}

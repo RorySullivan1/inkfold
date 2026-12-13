@@ -85,6 +85,10 @@ long a deprecated public name survives.
   the lowest before was 2.29:1. A theme of your own is not checked.
 - **The masthead title is the email's one `h1`** (#498), so a screen reader's list of headings
   starts at it rather than at the first section's `h2`. It renders as before in every client.
+- **An image that does not load shows its alt text in the theme's type** (#500). Every `img`
+  sets the label face, a size from the scale and an ink that reads on its ground, so a blocked
+  masthead logo's alt text is light on the band rather than the client's large dark serif, and
+  the footer mark's is set at the footer's size. An image that loads looks as before.
 - **A masthead's department keeps its line without a logo.** With no logo beside it, a
   `department` broke at every word in every client: "Global Equity" set on two lines in the
   house templates (#508). It now takes its own width when the row has room, in `Banner` and

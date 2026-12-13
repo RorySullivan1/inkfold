@@ -2,6 +2,7 @@
    boxes can be suppressed here without suppressing them everywhere: a folio
    on the cover is wrong, and `page: cover` is how a print engine is told.
    That page has no margin, so the cover spans the sheet, not the frame. #}
+{% from "common/alt-text.html" import alt_type with context %}
 <table role="presentation" width="{{ size.frame.sheet_width }}" cellpadding="0" cellspacing="0" border="0"
        style="width:{{ size.frame.sheet_width }}px; page: cover; break-after:page; page-break-after:always; background-color:{{ cover_background }};"
        bgcolor="{{ cover_background }}">
@@ -12,7 +13,7 @@
          CSS width is the one a print engine reads; the attribute it ignores (#201). #}
       {% if logo_url %}
       <img src="{{ logo_url | escape_html }}" alt="{{ logo_alt | escape_html }}" width="{{ logo_width }}"
-           style="display:block; width:{{ logo_width }}px; border:0; margin-bottom:{{ size.space.masthead_meta_top }}px;{% if align == 'center' %} margin-left:auto; margin-right:auto;{% elif align == 'right' %} margin-left:auto;{% endif %}">
+           style="display:block; width:{{ logo_width }}px; border:0; margin-bottom:{{ size.space.masthead_meta_top }}px;{% if align == 'center' %} margin-left:auto; margin-right:auto;{% elif align == 'right' %} margin-left:auto;{% endif %} {{ alt_type(cover_text) }}">
       {% endif %}
       <h1 style="margin:0 0 {{ size.space.masthead_title_bottom }}px; font-family:{{ font.heading }}; font-size:{{ size.type.title }}px; line-height:{{ size.type.title_line | percent }}; color:{{ cover_text }};">{{ cover_title | escape_html }}</h1>
       {% if cover_subtitle %}

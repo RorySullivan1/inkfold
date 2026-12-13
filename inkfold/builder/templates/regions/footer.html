@@ -36,6 +36,7 @@
   footer_text, footer_text_muted, footer_border (resolved); firm_name,
   current_year, unsubscribe_url, view_in_browser_url (facts).
 #}
+{% from "common/alt-text.html" import alt_type with context %}
         <!-- FOOTER: copyright, links and optional disclaimer -->
         <table role="presentation" width="{{ size.frame.width }}" cellpadding="0" cellspacing="0" border="0"
                style="max-width:{{ size.frame.width }}px; background-color:{{ footer_background }};" bgcolor="{{ footer_background }}" class="email-container">
@@ -43,7 +44,7 @@
             <td style="padding:{{ size.space.footer_legal_top }}px {{ size.frame.pad_x }}px {{ size.space.footer_copyright_bottom }}px;{% if border %} border:1px solid {{ footer_border }};{% endif %} background-color:{{ footer_background }};" bgcolor="{{ footer_background }}">
 {% if image %}
               <p align="{{ align | escape_html }}" style="margin:0 0 {{ size.space.footer_legal_top }}px; text-align:{{ align }};">
-                <img src="{{ image | escape_html }}" alt="{{ image_alt | escape_html }}" width="{{ image_width }}" style="display:inline-block; border:0; height:auto;">
+                <img src="{{ image | escape_html }}" alt="{{ image_alt | escape_html }}" width="{{ image_width }}" style="display:inline-block; border:0; height:auto; {{ alt_type(footer_text, fine=True) }}">
               </p>
 {% endif %}
 {% if disclaimer %}
