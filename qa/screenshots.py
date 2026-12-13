@@ -200,6 +200,28 @@ def capture_gallery(
     return capture_emails({name: gallery[name]() for name in selected}, out_dir)
 
 
+def _refuse_the_network(route: Any) -> None:
+    """Abort a request that leaves the machine; let the page's file and data URLs load."""
+    if route.request.url.startswith(("http://", "https://")):
+        route.abort()
+    else:
+        route.continue_()
+
+
+def _offline_context(browser: Any, width: int, height: int) -> Any:
+    """A browser context at one viewport that loads nothing from the network."""
+    context = browser.new_context(
+        viewport={"width": width, "height": height},
+        device_scale_factor=DEVICE_SCALE_FACTOR,
+    )
+    # Hosted images point at example.com or this repository. Left alone, a run
+    # waits on the network; blocked, the render shows what a reader with
+    # images off sees, which is Outlook's default state. "https://**" matches no
+    # URL under Playwright 1.62, so every hosted image loaded until #500.
+    context.route("**/*", _refuse_the_network)
+    return context
+
+
 def _capture_one(browser: Any, name: str, html: str, out_dir: Path) -> list[Shot]:
     """Capture one fixture at every viewport."""
     shots = []
@@ -210,15 +232,7 @@ def _capture_one(browser: Any, name: str, html: str, out_dir: Path) -> list[Shot
         page_file.write_text(html, encoding="utf-8")
 
         for viewport, (width, height) in VIEWPORTS.items():
-            context = browser.new_context(
-                viewport={"width": width, "height": height},
-                device_scale_factor=DEVICE_SCALE_FACTOR,
-            )
-            # Hosted images point at example.com or this repository. Left alone, a run
-            # waits on the network; blocked, the render shows what a reader with
-            # images off sees, which is Outlook's default state.
-            context.route("http://**", lambda route: route.abort())
-            context.route("https://**", lambda route: route.abort())
+            context = _offline_context(browser, width, height)
             try:
                 page = context.new_page()
                 page.goto(page_file.as_uri(), wait_until="load")
