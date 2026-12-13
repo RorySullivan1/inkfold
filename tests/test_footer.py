@@ -7,6 +7,7 @@ from inkfold.builder.engine import TemplateEngine
 from inkfold.builder.exceptions import ValidationError
 from inkfold.builder.images import EmailImage
 from inkfold.builder.models import FooterLink, LinkRow
+from inkfold.builder.theming import DEFAULT_THEME
 
 TEMPLATE_DIR = TemplateEngine().template_dir
 
@@ -92,8 +93,8 @@ class TestAnUnsetDefaultLinkIsLeftOut:
     def test_with_one_url_only_that_link_renders(self, fact, kept, dropped):
         html = _builder(**{fact: "https://acme.test/x"}).render()
         assert (
-            f'href="https://acme.test/x" style="color:#5B8A9A; text-decoration:underline;">{kept}'
-            in html
+            f'href="https://acme.test/x" style="color:{DEFAULT_THEME.palette.accent}; '
+            f'text-decoration:underline;">{kept}' in html
         )
         assert dropped not in html
         assert 'href=""' not in html
