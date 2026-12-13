@@ -76,12 +76,12 @@
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                   <tr>
                     <td width="100%" valign="bottom" style="padding:{{ size.space.masthead_top }}px 0 {{ size.space.masthead_title_bottom }}px {{ size.frame.pad_x }}px;">
-                      <p style="margin:0; font-family: {{ font.heading }}; font-size:{{ size.type.title }}px;
+                      <h1 style="margin:0; font-family: {{ font.heading }}; font-size:{{ size.type.title }}px;
                                 font-weight:bold; color:{{ banner_palette.title }}; line-height:{{ size.type.title_line | percent }}; letter-spacing:0.3px;
                                 text-shadow:0 1px 3px {{ banner_palette.title_shadow }};"
                          class="mobile-title">
                         {{ banner_title | escape_html }}
-                      </p>
+                      </h1>
                     </td>
                     <td valign="bottom" align="right" style="text-align:right; padding:{{ size.space.masthead_top }}px {{ size.frame.pad_x }}px {{ size.space.masthead_title_bottom }}px {{ size.space.gutter }}px;">
                       {# Gated on the value, not merely rendered with it: an `img` with an
