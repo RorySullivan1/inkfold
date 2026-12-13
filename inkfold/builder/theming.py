@@ -53,7 +53,8 @@ class Palette:
     wrapper_bg: str = "#F2F1EE"
     surface: str = "#FFFFFF"
     header_bg: str = "#2C3E50"
-    accent: str = "#5B8A9A"
+    #: ``#5B8A9A`` until #497: a button's white label and a footer link each read 3.4 to 3.8:1.
+    accent: str = "#4C7381"
     rule: str = "#D6D2CB"
     rule_subtle: str = "#EAE8E4"
     rule_dark: str = "#2C3E50"
@@ -79,13 +80,18 @@ class TextColors:
     whole module exists: a theme with a navy masthead and charcoal headings,
     or a pale accent needing dark button text, is a design somebody may want.
     Type is not a surface, even when it borrows a surface's colour.
+
+    Each shipped preset's type reads at WCAG AA (4.5:1) on every ground it is
+    drawn on (#497), and ``tests/test_contrast.py`` holds it there.
     """
 
     primary: str = "#3B3B3B"
-    secondary: str = "#7A7A72"
-    light: str = "#A09E97"
+    #: The muted three were darkened in their own hue for AA (#497), each a step apart:
+    #: ``#7A7A72``, ``#A09E97`` and ``#8A8880`` before, at 3.83, 2.37 and 3.14:1 on the wrapper.
+    secondary: str = "#676761"
+    light: str = "#706D66"
     heading: str = "#2C3E50"
-    fine_print: str = "#8A8880"
+    fine_print: str = "#6C6A64"
     on_dark: str = "#FFFFFF"
     on_dark_secondary: str = "#CFD8DC"
     #: 78% lightness (v0.9.0): at 62% (#90A4AE) it read 4.24:1 on the navy, under WCAG AA.
@@ -107,7 +113,8 @@ class SemanticColors:
     """
 
     positive: str = "#4A7C59"
-    negative: str = "#B85450"
+    #: ``#B85450`` until #497, at 4.44:1 on an alternate table row.
+    negative: str = "#B7514D"
     neutral: str = "#5A5A5A"
 
     def __post_init__(self) -> None:
@@ -505,10 +512,10 @@ SLATE_THEME = Theme(
     ),
     text=TextColors(
         primary="#33393F",
-        secondary="#6B747C",
-        light="#98A1A9",
+        secondary="#5F676F",
+        light="#636E77",
         heading="#26333F",
-        fine_print="#82898F",
+        fine_print="#646A70",
         on_dark="#FFFFFF",
         on_dark_secondary="#C6D2DC",
         on_dark_muted="#BEC8D0",

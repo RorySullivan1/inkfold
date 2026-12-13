@@ -4,18 +4,14 @@
 - inkfold (pyHermes until v0.4.0, octavo until v0.4.1) builds **documents** onto **media** (`email`,
   `document`, `brochure`, `deck`) from the shared `inkfold/builder` kit; exporters: `delivery`+`gmail`+`outlook`,
   and `pdf`. Rationale: CLAUDE.md, `media.md`. Repository: RorySullivan1/inkfold.
-- **Merged through PR #511**; open v0.9.0 findings #493 (PR #512), #494, #496–#498, #500. #219 DOCX, #300 PPTX not planned. #288 is the
-  owner's Outlook-desktop check. The prose baseline is 43, may only shrink.
+- **Merged through PR #512** (#493); #494, #497, #498 in one PR on `claude/494-497-498-borders-contrast-h1`; open: #496, #500.
+  #219 DOCX, #300 PPTX not planned. The prose baseline is 43, may only shrink.
 - **The roadmap is live** in `.meta/roadmap/` (5 stages), surfaced by `roadmap_status`; mapped in sessions/2026-10-27-0312-roadmap-mapping.md.
   Shipped: v0.2.0–v0.4.1 charter, reference reports, renames (#477–#480); v0.5.0 on PyPI (#481); v0.6.0 `Report`, `inkfold.run` (#483);
-  v0.7.0 inputs, provenance (#485); v0.8.0 `inkfold.house` (#487). Cursor v0.9.0: #489–#492, #508 done; #493's fix awaits the owner's Outlook render.
+  v0.7.0 inputs, provenance (#485); v0.8.0 `inkfold.house` (#487). Cursor v0.9.0: #489–#493, #508 done; #493 seen whole in Outlook.
 
 ## Decisions        (append-only; supersede, never delete)
 - Older entries, and epic #157's, are in sessions/ARCHIVE-2026.md.
-- [2026-10-21] **A hosted figure joins the walk through `Component.hosted()`, not `children()` (#454); a deck refuses
-  a Slide added twice (#462); a handout is one page a sheet and clipped notes are a lint warning (#459); a running
-  header and footer may not share a margin box (#461); `render_math` draws under `rcdefaults()` (#467)** — `apparatus.md`,
-  `deck.md`, `media.md`, `math.md`
 - [2026-10-27] **pyHermes is a research-report generation framework: research publishing (B) is the identity,
   email (C) the first thing to master, a model as author (E) the access point; an app only on demand. No new
   medium or layout primitive without a reference report that needs it** — `.meta/roadmap/INDEX.md`
@@ -32,7 +28,6 @@
   accepted inkfold as a pending publisher first; the repository is RorySullivan1/inkfold. v0.4.1** — `.meta/roadmap/`
 
 - [2026-11-09] **Freshness against the report's `as_of`, not the clock; provenance per exhibit and section** — `data-layer.md`
-
 - [2026-11-09] **House templates ship in `inkfold.house`; a firm feeds one with loaders, not a file** (owner) — `house.md`
 
 - [2026-11-11] **Dark mode is declared (`color-scheme: light only`), never forced; the old forcing left prose dark on dark (#501)** — `design-axes.md`
@@ -44,6 +39,8 @@
 - [2026-11-11] **The masthead's v:rect fits its copy with no inset; in a v:textbox no table sits in a padded cell, which Word shifts one pad_x left (#490)** — `design-axes.md`
 
 - [2026-11-11] **The masthead is two paired rows, a table each; a logo-less department no longer gets a word a line (#508)** — `builder-architecture.md`
+- [2026-12-13] **Presets held to AA on every ground they draw type on (#497, goal-taken palette); bordered blocks Outlook-guarded (#494);
+  the masthead title is the `h1` (#498)** — `design-axes.md`, `builder-architecture.md`
 
 ## Threads          (open items; remove when closed)
 - **The first outside user is not yet named** (a colleague or team); needed before Gate 1 — `.meta/roadmap/INDEX.md`.
@@ -53,10 +50,12 @@
   is still #288's. The measure is `ch`: in Georgia 75ch sets ~99 characters (`design-axes.md`).
 - **Classic Outlook renders on the owner's machine** via `python -m qa.outlook_render` (v0.9.0). rtl split, VML arrow,
   connector, square badge and rule cells work; the dot and legend swatch draw in VML since #491. Matrix: `qa/clients/MATRIX.md`.
+  A missing hairline is a finding only once read off the exported PDF's paths; the raster is supersampled since #494.
 - **The suite runs on Windows since #372** (PR #371); no Windows CI job — the owner's run is the check.
 - **`epic-autoclose` works** (closed #273, #354, #361, #346, #324, #329, #335). Still confirm each epic closed after its merge.
 - **In this container, PDF byte-determinism tests flake** (no HarfBuzz-Subset), and screenshot
-  tests skip unless `INKFOLD_CHROMIUM=/opt/pw-browsers/chromium-1194/chrome-linux/chrome`.
+  tests skip unless `INKFOLD_CHROMIUM=/opt/pw-browsers/chromium-1194/chrome-linux/chrome`. On the owner's Windows
+  machine use the `inkfold` conda env and point `INKFOLD_CHROMIUM` at Edge's `msedge.exe`; it has no WeasyPrint.
 - **Every issue or PR body is written without angle brackets** — GitHub's sanitizer has
   emptied three.
 - **A closing keyword closes only the issue it names, and this is now proven both ways.**
@@ -78,3 +77,4 @@
 - Older entries, and epic #157's, are in sessions/ARCHIVE-2026.md.
 - [2026-11-10] client-matrix — v0.9.0: classic Outlook renders, #489–#498 filed — sessions/2026-11-10-0300-client-matrix.md
 - [2026-11-11] client-matrix — PR #499 merged; hosted fixture images served from main; v0.9.0 stays in-progress.
+- [2026-12-13] borders-contrast-h1 — #494 #497 #498 in one PR — sessions/2026-12-13-0845-borders-contrast-h1.md

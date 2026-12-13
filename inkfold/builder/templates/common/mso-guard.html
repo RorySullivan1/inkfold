@@ -1,0 +1,18 @@
+{#
+  MSO GUARD (#494) — a bordered block set in a table of its own, in Outlook alone.
+
+  Word paints a filled cell, then the block inside it, then the cell's fill again
+  around the block: and it draws the block's outer border just outside the block's
+  own box, where that second fill lands. Measured in classic Outlook 16.0.0.20527,
+  a callout, a KPI strip, a contact card or a fact list that ended a filled cell lost
+  its bottom edge, and one that began a split's column could lose its top. Here the
+  block sits between two empty rows a pixel tall, in a table with no fill, so each
+  border falls on an empty row and the cell's fill stops short of it.
+
+  Both macros emit only conditional comments, and only for an email, so every
+  other client reads the block's markup unchanged and no other medium carries
+  them: strip the `[if mso]` blocks and a guarded golden is byte-identical to the
+  one before. Import them `with context`, since they read `medium`.
+#}
+{% macro mso_open() %}{% if medium.email %}<!--[if mso]><table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"><tr><td height="1" style="font-size:0; line-height:0;">&nbsp;</td></tr><tr><td><![endif]-->{% endif %}{% endmacro %}
+{% macro mso_close() %}{% if medium.email %}<!--[if mso]></td></tr><tr><td height="1" style="font-size:0; line-height:0;">&nbsp;</td></tr></table><![endif]-->{% endif %}{% endmacro %}

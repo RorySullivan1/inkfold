@@ -210,12 +210,32 @@ exactly as the default's are. Add it to `THEMES`, and **land it with a gallery f
 `slate_theme` does. The registry is repo-owned and never mutated at runtime; a user's theme
 is passed as an object, not registered by name.
 
-**Contrast is a recommendation, not a rule.** Validation checks *shape* — valid hex, alpha in
-range, completeness — never aesthetics. Aim for at least 4.5:1 between `text.primary` and
-`palette.surface`, and between `text.on_dark` and `palette.header_bg`; a theme that fails
-that is legal and will render, and no `ValidationError` will tell you. Judge it with
-`python -m qa.preview <fixture> --screenshot`, remembering that Chromium's colour handling
-is not Outlook's.
+**Contrast is a rule for the presets and a recommendation for everyone else.** Validation
+checks *shape* — valid hex, alpha in range, completeness — never aesthetics, so a caller's
+theme that reads under 4.5:1 is legal and will render, and no `ValidationError` will tell you.
+Judge it with `python -m qa.preview <fixture> --screenshot`, remembering that Chromium's colour
+handling is not Outlook's. (A *filled ground* is the exception, refused since #503, below.)
+
+**The shipped presets meet WCAG AA on every ground they draw type on (#497).**
+`tests/test_contrast.py` holds each preset to 4.5:1 for the light-ground ladder and the accent
+(links, kickers, the footer's links) on the surface, the highlight tint, the alternate row and
+the wrapper; the three tones on the body's three grounds; the masthead's ladder on its band; and
+`on_accent` on the accent. It reads `THEMES`, so a new preset is held without an edit there.
+
+- **What failed, measured from the tokens**: `light` at 2.68:1 on the surface and 2.37 on the
+  wrapper (source lines, captions, the footer), `fine_print` at 3.14 on the wrapper,
+  `secondary` at 4.33 on the surface (subtitles), white on classic's accent at 3.79 (a
+  button's label, and the accent as a link on the wrapper at 3.35), and classic's negative at
+  4.44 on an alternate row. Slate's accent and tones passed.
+- **Each was darkened in its own hue and saturation to the lightest value that clears its
+  hardest ground**, the wrapper for the ladder, so it reads as the same colour, deeper. The
+  three muted inks are a step apart, `light` at 4.55 on the wrapper, `fine_print` at 4.75 and
+  `secondary` at 5.0, so the ladder keeps its order and a test holds it. AA leaves them little
+  room: on white they now read 5.2, 5.4 and 5.7, where they spanned 2.7 to 4.3, so the hierarchy
+  is carried by size, italics and case more than by grey.
+- **A cost on charts:** `SERIES_TOKENS` cycles to `text.secondary` and then `text.light`, which
+  are now close, so a chart's fourth and fifth series are hard to tell apart. Reorder the series
+  tokens, or give a five-series chart brand tones, if a report needs five.
 
 **Non-goals, as decisions**: no dark theme — the skeleton still forces light rendering and the migration tokenised that block without
 changing what it does; no contrast or taste policing; **one theme per email** — a palette is
@@ -923,7 +943,7 @@ Palette
                                          and the preheader text hidden against it
     ``surface``        ``#FFFFFF``  63×  everywhere — the white email body
     ``header_bg``      ``#2C3E50``   9×  the masthead band — soft navy
-    ``accent``         ``#5B8A9A``   9×  links, the CTA button, rules — muted teal
+    ``accent``         ``#5B8A9A``   9×  links, the CTA button, rules — muted teal (``#4C7381`` since #497)
     ``rule``           ``#D6D2CB``  33×  the standard hairline, all 8 containers
     ``rule_subtle``    ``#EAE8E4``   2×  data-table row separators, author-block top
     ``rule_dark``      ``#2C3E50``   1×  the section-title underline
@@ -932,10 +952,10 @@ Palette
 
 TextColors
     ``primary``        ``#3B3B3B``  26×  body copy
-    ``secondary``      ``#7A7A72``  12×  captions, sources, sublabels
-    ``light``          ``#A09E97``   6×  as-of lines, the copyright line
+    ``secondary``      ``#7A7A72``  12×  captions, sources, sublabels (``#676761`` since #497)
+    ``light``          ``#A09E97``   6×  as-of lines, the copyright line (``#706D66`` since #497)
     ``heading``        ``#2C3E50``  11×  section titles, table headers, author name
-    ``fine_print``     ``#8A8880``   1×  the footer disclaimer
+    ``fine_print``     ``#8A8880``   1×  the footer disclaimer (``#6C6A64`` since #497)
     ``on_dark``        ``#FFFFFF``   2×  the firm name over navy
     ``on_dark_secondary`` ``#CFD8DC``  2×  the campaign name over navy
     ``on_dark_muted``  ``#BECAD0``   6×  header disclaimer, date range, issue label (``#90A4AE`` until v0.9.0)
@@ -943,7 +963,7 @@ TextColors
 
 SemanticColors
     ``positive``       ``#4A7C59``   0×  **no render site today** — see below
-    ``negative``       ``#B85450``   0×  **no render site today** — see below
+    ``negative``       ``#B85450``   0×  **no render site today** — see below (``#B7514D`` since #497)
     ``neutral``        ``#5A5A5A``   2×  the data-table header row and its cell
                                          fallback; also what an unset
                                          ``Card.color`` resolves to
@@ -1120,6 +1140,27 @@ where Word's default for a bare `center` was 0.1in each side, so the label wraps
 as the link does in every other client. Only the `[if mso]` half moved: with it stripped, every
 changed golden is byte-identical to the one before, so no other client renders anything new.
 `TestTheOutlookButtonFitsItsLabel` holds the shape, the textbox and the one-line height.
+
+**In classic Outlook a bordered block keeps its edges (#494).** Word paints a filled cell, then
+the block inside it, then the cell's fill again above and below the block, and it draws a
+block's outer border just outside the block's own box, where that second fill lands. So a
+`Callout`, a `CardGroup` (both orientations), a `ContactBlock`, a `FactList`'s last rule or an
+`AuthorBlock`'s rule lost its bottom edge when it ended a filled cell, and could lose its top
+when it began a split's column. Five constructions were rendered in Outlook 16.0.0.20527 with
+the box last in a white and in a tinted cell (`evidence/v0.9.0/494/variants.jpg`): as shipped
+and with `border-collapse: separate`, both losing the foot on the tint; an Outlook-only spacer
+row inside the box, a spacer table after it, and the box inside a ghost table, all three whole.
+The spacer row needs a `colspan` for a strip of cards, and a spacer after the box does nothing
+for its top, so `common/mso-guard.html` is the ghost table: the block between two empty
+pixel-tall rows in a table with no fill, for an email only (`medium.email`). Outlook sets each
+guarded block 2px taller. Across the gallery's Outlook render, the border segments Word covered
+went from 44 to 7, read off the exported PDF's paths. Three of the 7 cannot be seen (a
+tint-coloured edge under a bar, and a band-coloured edge under a surface's white inset, twice),
+and four are not these blocks: a framed section's own foot under the next section's fill
+(`kitchen_sink`'s *Bottom Line* at `modern` and `spacious`), and a ruled column's first 12px in a
+table's header row (`Column(rule_after=True)`, in `toned_layout` and `product_brief_layout`).
+`tests/test_outlook_borders.py` holds the markup; stripped of its `[if mso]` blocks every moved
+golden is byte-identical to the one before.
 
 `surfaced_layout` is the gallery fixture for all of it, and `tests/test_surfaces.py` holds the
 claims. In stacked columns on a phone a callout fills its column, since #282.

@@ -210,7 +210,8 @@ class TestTheOtherProseFields:
 
     def test_a_footnote_marker_keeps_its_own_style(self):
         html = _render(TextBlock("<p>Claim.[^1]</p>", notes=["Source."]))
-        assert 'style="color: #5B8A9A; text-decoration: none;">1</a>' in html
+        accent = DEFAULT_THEME.palette.accent
+        assert f'style="color: {accent}; text-decoration: none;">1</a>' in html
 
 
 class TestOnASectionsGround:

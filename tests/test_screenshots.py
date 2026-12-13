@@ -291,7 +291,7 @@ class TestATitleKeepsToItsContentOnAPhone:
 #: present in the markup — which is what the goldens already pin, and which
 #: says nothing about where the text actually lands.
 _MASTHEAD_PROBE = """() => {
-  const find = t => [...document.querySelectorAll('p')]
+  const find = t => [...document.querySelectorAll('p, h1')]
       .find(e => e.textContent.trim() === t);
   const dept = find('Rates Strategy'), title = find('Q3 Outlook');
   const sub = find('What the curve is pricing');

@@ -60,6 +60,7 @@ COLOURLESS = {
     "tag-row.html": "inline boxes around common/badge.html, which takes the colours (#327)",
     "font-faces.html": "@font-face rules on paper, which name files, never a colour (#391)",
     "placed.html": "a macro painting the ground its caller resolved from the theme (#396)",
+    "mso-guard.html": "Outlook's fill-less table around a bordered block, which has none (#494)",
 }
 
 

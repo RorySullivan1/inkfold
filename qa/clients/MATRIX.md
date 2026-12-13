@@ -44,7 +44,7 @@ Its per-message light/dark toggle is a client defect (below), not counted agains
 Gmail on the web, the Gmail app and Apple Mail: the owner, light and dark, 2026-11-11, every email OK. Page images are in
 `.claude/context/evidence/v0.9.0/outlook-classic/`, with `run.json`.
 
-Two defects are common to most emails, so they are listed once rather than in every row:
+Defects common to most emails are listed once rather than in every row:
 
 - **#490, fixed**: every email with the default `Banner` had its masthead copy inset past the
   body, its rule short of the right padding, and an empty band below it; only `minimal_banner`
@@ -54,6 +54,14 @@ Two defects are common to most emails, so they are listed once rather than in ev
   browsers too: "Global Equity" in the three house emails, `rich_table` and `aligned_layout`.
   Each now sets it on one line, in classic Outlook and in Chromium at 1000 and 375px
   (`evidence/v0.9.0/508/`).
+- **#494, fixed, and half of it was the harness**: rows of a fact list, a box's side or foot
+  read as missing. Read off the exported PDF, every fact-list rule and box side was there: the
+  1:1 raster lost a 0.8px rule that fell late in its pixel, and `qa.outlook_render` now
+  supersamples. The rest was Word's: a bordered block that ended a filled cell lost its foot
+  under the cell's repainted fill, and one could lose its top. Those blocks now sit in an
+  Outlook-only guard. Covered border segments across the gallery went from 44 to 7, none of
+  the 7 in the issue's list (`evidence/v0.9.0/494/`, and `design-axes.md` for the 7). The 1:1
+  page images in `outlook-classic/` predate the fix.
 - **#500**: an image that does not load shows its alt text in the client's default font, which
   on kitchen_sink's masthead is dark on dark. Its masthead background, logo and footer mark are
   hosted; since the owner's review they are served from this repository
@@ -83,32 +91,32 @@ Two defects are common to most emails, so they are listed once rather than in ev
 | Email | Classic Outlook | New Outlook | Gmail web | Gmail app | Apple Mail | Dark mode |
 |---|---|---|---|---|---|---|
 | minimal | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
-| kitchen_sink | #489 #492 fixed; cosmetic #493 #494 #496 #500 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
+| kitchen_sink | #489 #492 #493 #494 fixed; cosmetic #496 #500 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | custom_banner | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | custom_footer | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | image_matrix | OK (its two hosted images point at a host that cannot load) | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
-| minimal_banner | cosmetic #494 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
+| minimal_banner | #494 fixed | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | minimal_footer | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | no_header | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | slate_theme | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
-| compact_size | #489 #492 fixed; cosmetic #493 #494 #496 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
-| spacious_size | #489 #491 #492 fixed; cosmetic #493 #496 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
-| modern_fonts | #489 #491 #492 fixed; cosmetic #493 #496 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
+| compact_size | #489 #492 #493 #494 fixed; cosmetic #496 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
+| spacious_size | #489 #491 #492 #493 fixed; cosmetic #496 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
+| modern_fonts | #489 #491 #492 #493 fixed; cosmetic #496 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | rich_table | #492 fixed | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | aligned_layout | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | composed_layout | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
-| surfaced_layout | cosmetic #494 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
+| surfaced_layout | #494 fixed | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | research_note | #491 #492 fixed | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | placed_layout | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | glance_layout | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | labelled_layout | #491 fixed | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
-| organised_layout | cosmetic #494 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
-| toned_layout | #491 fixed; cosmetic #494 | OK; the gold box fixed, #503 | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
-| brief_layout | cosmetic #494 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
-| product_brief_layout | #491 fixed; cosmetic #494 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
+| organised_layout | #494 fixed | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
+| toned_layout | #491 #494 fixed | OK; the gold box fixed, #503 | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
+| brief_layout | #494 fixed | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
+| product_brief_layout | #491 #494 fixed | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 | house_daily_note | OK | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
-| house_weekly_wrap | cosmetic #494 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
-| house_announcement | cosmetic #494 | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
+| house_weekly_wrap | #494 fixed | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
+| house_announcement | #494 fixed | OK | OK | OK | OK | OK: new Outlook (first open), Gmail, Apple Mail |
 
 `—` is not yet checked.
 
@@ -131,6 +139,10 @@ The gallery's markup was scanned, and each theme's text and ground pairs measure
 - **Clean across all 27 emails**: a `lang` attribute, a `title`, alt text on every image, no
   empty or vague link text, no skipped heading level. Layout tables carry
   `role="presentation"` and data tables a header row, both already enforced by the lint.
-- **#497**: six text-on-ground pairs fall below 4.5:1, among them the source lines (2.68:1 in
-  classic) and the button labels (3.79:1 in classic). A palette decision, so it is the owner's.
-- **#498**: no email has an `h1`, because the masthead title is not marked as a heading.
+- **#497, fixed**: six text-on-ground pairs fell below 4.5:1, among them the source lines
+  (2.68:1 in classic) and the button labels (3.79:1 in classic). The masthead's muted line was
+  fixed first; the other five tokens, and classic's accent and negative, are darkened in their
+  own hue, and `tests/test_contrast.py` holds both presets to AA on every ground they draw type
+  on (`design-axes.md`). A palette decision, proposed in the PR for the owner's eye.
+- **#498, fixed**: no email had an `h1`, because the masthead title was not marked as a heading.
+  It is now the one `h1` in every email, pixel-identical in Chromium and classic Outlook.

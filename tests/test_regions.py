@@ -30,6 +30,7 @@ from inkfold.builder.exceptions import ValidationError
 from inkfold.builder.images import EmailImage
 from inkfold.builder.models import EmailMetadata
 from inkfold.builder.theming import DEFAULT_THEME
+from qa.fixtures import all_fixtures
 
 TEMPLATE_DIR = TemplateEngine().template_dir
 
@@ -1152,6 +1153,69 @@ class TestTheMastheadSitsOnTheBodysEdgeInOutlook:
         rule = html[html.index("<!-- Accent rule -->") : html.index("<!-- Date / Issue bar -->")]
         spacer = f'<td width="{pad_x}" style="font-size:0; line-height:0;">'
         assert rule.count(spacer) == 2
+
+
+class _Headings(HTMLParser):
+    """Every ``h1`` in a document: its text, and its inline style."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.found: list[tuple[str, str]] = []
+        self._open: list[str] | None = None
+        self._style = ""
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "h1":
+            self._open, self._style = [], dict(attrs).get("style") or ""
+
+    def handle_data(self, data: str) -> None:
+        if self._open is not None:
+            self._open.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "h1" and self._open is not None:
+            self.found.append((" ".join("".join(self._open).split()), self._style))
+            self._open = None
+
+
+def _h1s(html: str) -> list[tuple[str, str]]:
+    parser = _Headings()
+    parser.feed(html)
+    return parser.found
+
+
+class TestTheMastheadTitleIsTheEmailsHeading:
+    """
+    #498: a screen reader's list of headings starts at the email's one ``h1``, its masthead.
+
+    The title was a ``p``, so the list began at the first section's ``h2``. ``h1`` and ``h2``
+    are refused in prose (#280), so the masthead is the only ``h1``. It keeps the ``p``'s
+    inline type, margin included, so neither a browser's ``h1`` nor Word's Heading 1 moves it.
+    """
+
+    @pytest.mark.parametrize("name", sorted(all_fixtures()))
+    def test_every_gallery_email_has_one_and_it_is_the_title(self, name):
+        email = all_fixtures()[name]()
+        ((text, _),) = _h1s(email.render())
+        assert text == email.banner.resolved_title(email.metadata.firm_name)
+
+    @pytest.mark.parametrize("banner", [Banner, MinimalBanner])
+    def test_both_banners_set_it(self, valid_metadata, banner):
+        ((text, _),) = _h1s(Email(valid_metadata, banner=banner()).render())
+        assert text == valid_metadata["firm_name"]
+
+    @pytest.mark.parametrize("banner", [Banner, MinimalBanner])
+    def test_it_states_its_own_type(self, valid_metadata, banner):
+        """A heading's defaults differ by client; every one that would move it is set inline."""
+        ((_, style),) = _h1s(Email(valid_metadata, banner=banner()).render())
+        for declaration in ("margin:0", "font-size:", "font-weight:bold", "line-height:"):
+            assert declaration in style, f"the h1 leaves {declaration!r} to the client"
+
+    @pytest.mark.parametrize("banner", [Banner, MinimalBanner])
+    def test_a_title_is_escaped_in_it(self, valid_metadata, banner):
+        html = Email(valid_metadata, banner=banner(title="Rates & <Credit>")).render()
+        assert "Rates &amp; &lt;Credit&gt;" in html
+        assert _h1s(html) == [("Rates & <Credit>", _h1s(html)[0][1])]
 
 
 class TestTheMinimalBannerVariant:
