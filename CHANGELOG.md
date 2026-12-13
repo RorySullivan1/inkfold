@@ -70,6 +70,21 @@ long a deprecated public name survives.
   fixed-height shape lost half its second line (#493). The shape now grows with its label, so a
   one-line button is as tall as before and each further line adds one line. `Button`,
   `ContactBlock` and an email's `QrCode` share the markup. Other clients render it as before.
+- **In classic Outlook a bordered block keeps every edge.** A callout, a KPI strip, a vertical
+  card group, a contact card, a fact list or a byline rule that ended a filled cell lost its
+  bottom edge, and one that began a split's column could lose its top: Word repainted the cell's
+  fill over the block's outer border (#494). Each now sits in an Outlook-only table with an empty
+  pixel-tall row above and below it, so Outlook sets it 2px taller. Every other client and paper
+  render it byte for byte as before.
+- **Both shipped themes' type reads at WCAG AA on every ground it is drawn on** (#497). Darkened
+  in their own hue: in `classic`, `text.secondary` `#7A7A72` to `#676761`, `text.light` `#A09E97`
+  to `#706D66`, `text.fine_print` `#8A8880` to `#6C6A64`, `palette.accent` `#5B8A9A` to `#4C7381`
+  and `semantic.negative` `#B85450` to `#B7514D`; in `slate`, `text.secondary` `#6B747C` to
+  `#5F676F`, `text.light` `#98A1A9` to `#636E77` and `text.fine_print` `#82898F` to `#646A70`.
+  Source lines, captions, the footer, subtitles, links and a button's label read 4.5:1 or more;
+  the lowest before was 2.29:1. A theme of your own is not checked.
+- **The masthead title is the email's one `h1`** (#498), so a screen reader's list of headings
+  starts at it rather than at the first section's `h2`. It renders as before in every client.
 - **A masthead's department keeps its line without a logo.** With no logo beside it, a
   `department` broke at every word in every client: "Global Equity" set on two lines in the
   house templates (#508). It now takes its own width when the row has room, in `Banner` and

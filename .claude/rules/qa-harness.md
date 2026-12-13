@@ -1427,3 +1427,10 @@ client no session reaches. `qa/clients/MATRIX.md` holds the results, per email a
   `[inkfold gallery]`.
 - **Evidence is committed as JPEG** at quality 50, full width, so 9.5px fine print stays
   legible: `.claude/context/evidence/v0.9.0/outlook-classic/`, 2.2 MB for 45 pages.
+- **The raster is supersampled (#494).** Word exports a 1px border as a 0.8px rectangle and
+  draws the next cell's fill against it, so at 1:1 the two shared a pixel, anti-aliasing mixed
+  them, and a rule that fell late in its pixel vanished: rows of a fact list lost their rules at
+  random, and a box lost a side. `rasterise` now draws each page `SUPERSAMPLE` (4) times larger
+  and averages it back, still one pixel per CSS px. The 1:1 images in `outlook-classic/` predate
+  it, so a missing hairline there is not a finding until the PDF is read. A border Word itself
+  painted over is in the PDF's paths, and `TestTheRaster` builds Word's construct to hold both.

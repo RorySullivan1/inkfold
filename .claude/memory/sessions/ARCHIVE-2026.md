@@ -556,3 +556,9 @@ Decisions and Log entries folded out of `INDEX.md` on 2026-08-29 (#143), verbati
   (#447); the PDF exporter refuses a relative URL by name through a sentinel base URL (#463); every number a layout
   reads is finite, a table cell's NaN still meaning missing (#450); formatters round in a context of their own (#448)**
   — `builder-architecture.md`, `media.md`, `data-layer.md`
+
+## Decisions archived 2026-12-13
+- [2026-10-21] **A hosted figure joins the walk through `Component.hosted()`, not `children()` (#454); a deck refuses
+  a Slide added twice (#462); a handout is one page a sheet and clipped notes are a lint warning (#459); a running
+  header and footer may not share a margin box (#461); `render_math` draws under `rcdefaults()` (#467)** — `apparatus.md`,
+  `deck.md`, `media.md`, `math.md`

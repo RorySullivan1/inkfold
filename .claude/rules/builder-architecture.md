@@ -191,6 +191,13 @@ them is cosmetic:
   those five fixtures, only `spacious_size` at 375px moved, its subtitle no longer wrapping
   in a column the logo's width, so its masthead is 20px shorter. In Outlook the three emails
   with a logo and a department move it by at most 1px of antialiasing.
+- **The title is the email's one `h1` (#498).** It was a `p`, so a screen reader's list of
+  headings began at the first section's `h2` and the email had none above it. `h1` and `h2` are
+  refused in prose (#280), so the masthead is the only `h1`, in `Banner` and `MinimalBanner`
+  alike. It keeps the `p`'s inline type, `margin:0` included, so neither a browser's `h1` nor
+  Word's Heading 1 style moves it: the 54 Chromium screenshots and the six masthead fixtures in
+  classic Outlook were pixel-identical before and after. `TestTheMastheadTitleIsTheEmailsHeading`
+  holds every gallery email to exactly one, and it is the resolved title.
 - **The department wraps; it must not `nowrap`.** Keeping it on one line beside the subtitle
   looked right and reproduced #76 exactly: a real desk name pushed a 375px viewport to 572px.
   A browser test pins it, alongside the ones that pin the pairing itself — the goldens can see
