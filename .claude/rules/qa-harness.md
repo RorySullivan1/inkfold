@@ -201,6 +201,13 @@ inherited by accident.
   "Attached (cid:)", and substituting on the substring would corrupt copy.
 - **External requests are blocked**, so a run never waits on DNS for `example.com` and the
   render shows what a reader with images off sees — which is Outlook's default state.
+  **Superseded in part (#500): this was not true under Playwright 1.62.** The runner routed
+  `http://**` and `https://**`, which match no URL in that version (probed: `https://**/*` and
+  `**/*` match), so every hosted image loaded into the screenshots, CI's included, and the
+  masthead's broken alt text was invisible there. `_offline_context` routes `**/*` and aborts
+  only `http` and `https`, as `qa.darkmode` already did, and
+  `TestACaptureLoadsNothingFromTheNetwork` fails on the old patterns with the hosted image at
+  80px.
 - **The filenames say `chromium-desktop` / `chromium-mobile`, not `gmail` / `outlook`.**
   Chromium approximates Gmail in a browser and says nothing about Outlook's Word engine.
   Client compatibility belongs to the lint pass (#60), not to these images.

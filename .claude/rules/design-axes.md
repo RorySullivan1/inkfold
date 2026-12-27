@@ -1625,3 +1625,27 @@ relaxes it through `Config` or `INKFOLD_MIN_TEXT_CONTRAST`, as it does the size 
 - **A slide is not walked**: it sets its ground its own way, and the deck takes no new check
   until roadmap 2.8. A tinted box, a badge and a table cell are not fills of this kind; their
   type is the theme's own on a surface it curates.
+
+## An image's alt text takes the theme (#500)
+
+When an image does not load (blocked, as classic Outlook blocks remote pictures by default, or
+dead), a client shows its alt text in the `img`'s own type. No template set any, so the masthead
+logo's alt text came out in the client's large dark serif on the navy band: 1.25:1, measured in
+Chromium with images blocked.
+
+- **One macro, `common/alt-text.html`'s `alt_type(ink, fine=False)`**, writes the label face,
+  `secondary` (or `micro` with `fine`), `secondary_line` and the ink into every `img`'s style.
+  The leading is there because a figure's wrapper zeroes `line-height` for the image's sake,
+  and a wrapped alt text would otherwise set its lines on top of each other.
+- **The ink is the ground's, chosen at each call site**: the banner palette's `subtitle` on the
+  masthead, so a caller's `BannerPalette` reaches it; `footer_text` in the footer, at `micro`;
+  `theme.text.secondary` in the body, which a dark band rebinds (#266); `cover_text` and
+  `title_slide_text` on a cover and a title slide. Paper never shows alt text, since the PDF
+  exporter refuses an image it cannot load, and is styled anyway, so the rule has no exception.
+- **`tests/test_alt_text.py` holds it three ways**: every `img` in a template calls the macro;
+  every `img` in all four galleries' renders carries the four declarations; and, in a browser,
+  every email's alt text reads at 4.5:1 or more on the first opaque ground behind it, with a
+  negative control that empties the macro through a `template_overlay` and finds the masthead.
+- **It costs about 75 bytes an image**: 148 declarations across 29 goldens, each of which equals
+  its predecessor with them stripped. Classic Outlook draws its own placeholder for a blocked
+  picture; whether that takes the style is not yet checked.

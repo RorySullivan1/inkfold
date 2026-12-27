@@ -1,3 +1,4 @@
+{% from "common/alt-text.html" import alt_type with context %}
           {# ══════════════════════════════════════════ #}
           <!-- HEADER (minimal): Flat band, no VML       -->
           {# ══════════════════════════════════════════ #}
@@ -38,7 +39,7 @@
                   <td valign="bottom" align="right" style="text-align:right; padding:{{ size.space.masthead_top }}px {{ size.frame.pad_x }}px {{ size.space.masthead_title_bottom }}px {{ size.space.gutter }}px;">
                     {% if logo_url %}
                     <img src="{{ logo_url | escape_html }}" width="{{ logo_width }}" alt="{{ logo_alt | escape_html }}"
-                         style="display:block; max-width:{{ logo_width }}px; height:auto;">
+                         style="display:block; max-width:{{ logo_width }}px; height:auto; {{ alt_type(banner_palette.subtitle) }}">
                     {% endif %}
                   </td>
                 </tr>

@@ -26,6 +26,7 @@
                      all three exhibits share
 #}
 {% from "common/notes.html" import marked with context %}
+{% from "common/alt-text.html" import alt_type with context %}
 {% if subtitle %}
 <p class="subtitle" style="font-family: {{ font.body }}; font-size: {{ size.type.secondary }}px; font-style: italic; color: {{ theme.text.secondary }}; margin: 0 0 {% if qualifier %}0{% else %}{{ size.space.subtitle_gap }}px{% endif %} 0; line-height: {{ size.type.secondary_line | percent }};">{{ subtitle | escape_html }}</p>
 {% endif %}
@@ -64,7 +65,7 @@
          layout table, and what the img-alt lint rule reads (#149). #}
       <img src="{{ image_src | escape_html }}" alt="{{ image_alt | escape_html }}"{% if image_decorative %} role="presentation"{% endif +%}
            {% if image_width %}width="{{ image_width }}"{% else %}width="100%"{% endif %}
-           style="display: inline-block; vertical-align: top; border: 0; outline: none; text-decoration: none; width: 100%; max-width: {% if image_width %}{{ image_width }}px{% else %}100%{% endif %}; height: auto;">
+           style="display: inline-block; vertical-align: top; border: 0; outline: none; text-decoration: none; width: 100%; max-width: {% if image_width %}{{ image_width }}px{% else %}100%{% endif %}; height: auto; {{ alt_type(theme.text.secondary) }}">
       {% endif %}
       {% if link_url %}
       </a>

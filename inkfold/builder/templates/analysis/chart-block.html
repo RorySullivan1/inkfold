@@ -21,6 +21,7 @@
     legend            — The chart's key, already rendered (#337); empty for none
 #}
 {% from "common/notes.html" import marked with context %}
+{% from "common/alt-text.html" import alt_type with context %}
 {% if subtitle %}
 <p class="subtitle"{% if align %} align="{{ align | escape_html }}"{% endif %} style="font-family: {{ font.body }}; font-size: {{ size.type.secondary }}px; font-style: italic; color: {{ theme.text.secondary }}; margin: 0 0 {% if qualifier %}0{% else %}{{ size.space.subtitle_gap }}px{% endif %} 0; line-height: {{ size.type.secondary_line | percent }};{% if align %} text-align:{{ align }};{% endif %}">{{ subtitle | escape_html }}</p>
 {% endif %}
@@ -43,7 +44,7 @@
       {% endif %}
       <img src="{{ chart_image_url | escape_html }}" alt="{{ chart_alt_text | escape_html }}"
            {% if chart_image_width %}width="{{ chart_image_width }}"{% else %}width="100%"{% endif %}
-           style="display: {% if align %}inline-block; vertical-align: top{% else %}block{% endif %}; width: 100%; max-width: {% if chart_image_width %}{{ chart_image_width }}px{% else %}100%{% endif %}; height: auto; border: 1px solid {{ theme.palette.rule }}; margin: 0;">
+           style="display: {% if align %}inline-block; vertical-align: top{% else %}block{% endif %}; width: 100%; max-width: {% if chart_image_width %}{{ chart_image_width }}px{% else %}100%{% endif %}; height: auto; border: 1px solid {{ theme.palette.rule }}; margin: 0; {{ alt_type(theme.text.secondary) }}">
       {% if align %}
       </div>
       {% endif %}

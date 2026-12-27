@@ -12,8 +12,8 @@ from __future__ import annotations
 
 from typing import Any
 
-#: Colour arithmetic both scripts share: hex and rgb() parsing, WCAG luminance and contrast.
-_COLOUR_JS = r"""
+#: Colour arithmetic the page scripts share: hex and rgb() parsing, WCAG luminance and contrast.
+COLOUR_JS = r"""
   const hex = s => { const m = /#([0-9a-f]{6})/i.exec(s || ""); return m ? m[1] : null; };
   const fromHex = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const fromCss = s => {
@@ -37,7 +37,7 @@ _COLOUR_JS = r"""
 #: root's default text turns light.
 OUTLOOK_DARK_JS = (
     "() => {"
-    + _COLOUR_JS
+    + COLOUR_JS
     + r"""
   const toHex = a => "#" + a
     .map(v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0"))
@@ -76,7 +76,7 @@ OUTLOOK_DARK_JS = (
 #: background image is skipped, having no one colour behind it.
 PROSE_CONTRAST_JS = (
     "() => {"
-    + _COLOUR_JS
+    + COLOUR_JS
     + r"""
   const ground = el => {
     for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
@@ -128,4 +128,4 @@ def prose_contrast(browser: Any, html: str, *, dark: bool = True) -> list[dict[s
         page.close()
 
 
-__all__ = ["OUTLOOK_DARK_JS", "PROSE_CONTRAST_JS", "prose_contrast"]
+__all__ = ["COLOUR_JS", "OUTLOOK_DARK_JS", "PROSE_CONTRAST_JS", "prose_contrast"]

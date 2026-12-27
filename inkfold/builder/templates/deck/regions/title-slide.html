@@ -4,6 +4,7 @@
    divider's is, because WeasyPrint ignores a cell's valign attribute. Anchored
    higher (#355), the band spans the sheet less a title band's height at each
    edge, and a cell set by CSS `vertical-align` places the copy in it. #}
+{% from "common/alt-text.html" import alt_type with context %}
 <div class="sheet title-slide" style="background-color:{{ title_slide_background }};{% if background_image_url %} background-image:url('{{ background_image_url | escape_html }}'); background-size:cover; background-position:center;{% endif %}">
 {% set span = deck_box.height - 2 * deck_box.title_height %}
   <div class="slide-band" align="{{ align | default('left', true) }}" style="{% if valign == 'bottom' %}bottom:{{ deck_box.title_height }}px;{% else %}top:{{ deck_box.title_height }}px; height:{{ span }}px;{% endif %} width:{{ deck_box.width }}px; padding:0 {{ deck_box.inset }}px; text-align:{{ align | default('left', true) }};">
@@ -13,7 +14,7 @@
 {% endif %}
     {% if logo_url %}
     <img src="{{ logo_url | escape_html }}" alt="{{ resolved_logo_alt | escape_html }}" width="{{ resolved_logo_width }}"
-         style="display:block; width:{{ resolved_logo_width }}px; border:0; margin-bottom:{{ size.space.block_gap }}px;{% if align == 'center' %} margin-left:auto; margin-right:auto;{% elif align == 'right' %} margin-left:auto;{% endif %}">
+         style="display:block; width:{{ resolved_logo_width }}px; border:0; margin-bottom:{{ size.space.block_gap }}px;{% if align == 'center' %} margin-left:auto; margin-right:auto;{% elif align == 'right' %} margin-left:auto;{% endif %} {{ alt_type(title_slide_text) }}">
     {% endif %}
     <div style="width:{{ deck_box.inset * 2 }}px; border-top:4px solid {{ theme.palette.accent }}; margin-bottom:{{ size.space.block_gap }}px;{% if align == 'center' %} margin-left:auto; margin-right:auto;{% elif align == 'right' %} margin-left:auto;{% endif %}"></div>
     <h1 style="margin:0 0 {{ size.space.subtitle_gap }}px; font-family:{{ font.heading }}; font-size:{{ size.component.kpi_value }}px; line-height:{{ size.type.title_line | percent }}; font-weight:normal; color:{{ title_slide_text }};">{{ headline | escape_html }}</h1>

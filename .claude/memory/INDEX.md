@@ -4,7 +4,8 @@
 - inkfold (pyHermes until v0.4.0, octavo until v0.4.1) builds **documents** onto **media** (`email`,
   `document`, `brochure`, `deck`) from the shared `inkfold/builder` kit; exporters: `delivery`+`gmail`+`outlook`,
   and `pdf`. Rationale: CLAUDE.md, `media.md`. Repository: RorySullivan1/inkfold.
-- **Merged through PR #512** (#493); #494, #497, #498 in one PR on `claude/494-497-498-borders-contrast-h1`; open: #496, #500.
+- **Merged through PR #513** (#494, #497, #498, 2026-12-13); #500 on `claude/500-alt-text-styled`; v0.9.0 left: #496, the unfiled
+  frame-foot/rule_after finding, close-out.
   #219 DOCX, #300 PPTX not planned. The prose baseline is 43, may only shrink.
 - **The roadmap is live** in `.meta/roadmap/` (5 stages), surfaced by `roadmap_status`; mapped in sessions/2026-10-27-0312-roadmap-mapping.md.
   Shipped: v0.2.0–v0.4.1 charter, reference reports, renames (#477–#480); v0.5.0 on PyPI (#481); v0.6.0 `Report`, `inkfold.run` (#483);
@@ -41,6 +42,8 @@
 - [2026-11-11] **The masthead is two paired rows, a table each; a logo-less department no longer gets a word a line (#508)** — `builder-architecture.md`
 - [2026-12-13] **Presets held to AA on every ground they draw type on (#497, goal-taken palette); bordered blocks Outlook-guarded (#494);
   the masthead title is the `h1` (#498)** — `design-axes.md`, `builder-architecture.md`
+- [2026-12-13] **Every `img` styles its alt text (`alt_type`, ink per ground); `qa.screenshots` blocked nothing under
+  Playwright 1.62 until #500** — `design-axes.md`, `qa-harness.md`
 
 ## Threads          (open items; remove when closed)
 - **The first outside user is not yet named** (a colleague or team); needed before Gate 1 — `.meta/roadmap/INDEX.md`.
@@ -78,3 +81,4 @@
 - [2026-11-10] client-matrix — v0.9.0: classic Outlook renders, #489–#498 filed — sessions/2026-11-10-0300-client-matrix.md
 - [2026-11-11] client-matrix — PR #499 merged; hosted fixture images served from main; v0.9.0 stays in-progress.
 - [2026-12-13] borders-contrast-h1 — #494 #497 #498 in one PR — sessions/2026-12-13-0845-borders-contrast-h1.md
+- [2026-12-13] alt-text-styled — #500, and screenshots now really block hosted images — sessions/2026-12-13-1354-alt-text-styled.md

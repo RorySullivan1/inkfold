@@ -23,6 +23,7 @@ import pytest
 from inkfold.builder.sizing import resolve_size_scheme
 from inkfold.delivery import collect_cid_references
 from qa.fixtures import all_fixtures
+from qa.fixtures._png import solid_png
 from qa.screenshots import (
     DEVICE_SCALE_FACTOR,
     SUPPORTED_WIDTHS,
@@ -1099,3 +1100,38 @@ class TestACaptureNamesWhatFailed:
 
         with pytest.raises(ScreenshotError, match="kitchen_sink at mobile width in 2 attempts"):
             _screenshot(self._Page(failures=9), tmp_path / "x.png", "kitchen_sink at mobile width")
+
+
+@requires_browser
+class TestACaptureLoadsNothingFromTheNetwork:
+    """
+    A capture shows what a reader with images off sees (#500). Under Playwright 1.62 the old
+    "https://**" pattern matched no URL, so every hosted image loaded into the screenshots.
+    """
+
+    PAGE = (
+        '<img id="hosted" src="https://raw.githubusercontent.com/RorySullivan1/inkfold/main/'
+        'qa/fixtures/hosted/hermes-mark.png" alt="mark">'
+        '<img id="inline" src="data:image/png;base64,'
+        + base64.b64encode(solid_png(4, 4, (0x2C, 0x3E, 0x50))).decode()
+        + '" alt="inline">'
+    )
+
+    def test_a_hosted_image_is_refused_and_an_inline_one_loads(self, tmp_path):
+        from qa.screenshots import _offline_context
+
+        page_file = tmp_path / "page.html"
+        page_file.write_text(self.PAGE, encoding="utf-8")
+        with _load_playwright()() as playwright:
+            browser = _launch(playwright)
+            context = _offline_context(browser, 400, 300)
+            try:
+                page = context.new_page()
+                page.goto(page_file.as_uri(), wait_until="load")
+                widths = page.evaluate(
+                    "() => [...document.images].map(i => [i.id, i.naturalWidth])"
+                )
+            finally:
+                context.close()
+                browser.close()
+        assert dict(widths) == {"hosted": 0, "inline": 4}
