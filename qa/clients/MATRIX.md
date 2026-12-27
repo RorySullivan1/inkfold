@@ -62,6 +62,10 @@ Defects common to most emails are listed once rather than in every row:
   Outlook-only guard. Covered border segments across the gallery went from 44 to 7, none of
   the 7 in the issue's list (`evidence/v0.9.0/494/`, and `design-axes.md` for the 7). The 1:1
   page images in `outlook-classic/` predate the fix.
+- **#496, changed but not yet re-rendered**: the rule in the Desk Note prose ran past the frame,
+  and its "London close" link, whose own style is `color: inherit`, was Outlook's blue. Outlook
+  now reads its own copy of each. To confirm in classic Outlook: `python -m qa.outlook_render
+  kitchen_sink compact_size spacious_size modern_fonts`.
 - **#500, fixed**: an image that did not load showed its alt text in the client's default font,
   which on kitchen_sink's masthead was dark on dark. Every `img` now sets the label face, a size
   and an ink chosen for its ground: the logo's alt text reads 10.4:1 on the band, where it read

@@ -25,6 +25,7 @@ from inkfold.builder.models import Card, NumberedItem
 from inkfold.builder.prose import STYLED_TAGS, STYLES_TEMPLATE
 from inkfold.check import errors, lint_html
 from inkfold.config import Config
+from inkfold.document import PagedDocument
 
 FACTS = {"email_subject": "S", "firm_name": "F", "campaign_name": "C"}
 
@@ -250,3 +251,71 @@ class TestAnOverlayRestylesATag:
         email.add_section(FullWidth(TextBlock("<hr>")))
         with pytest.raises(TemplateError, match="styles no hr"):
             email.render()
+
+
+def _as_outlook(html: str) -> str:
+    """What the Word engine reads: ``[if mso]`` blocks in, ``[if !mso]`` blocks out."""
+    html = re.sub(r"<!--\[if !mso\]><!-->.*?<!--<!\[endif\]-->", "", html, flags=re.S)
+    return re.sub(r"<!--\[if mso\]>(.*?)<!\[endif\]-->", r"\1", html, flags=re.S)
+
+
+def _as_others(html: str) -> str:
+    """What every other client reads: comments dropped, revealed blocks kept."""
+    return re.sub(r"<!--.*?-->", "", html, flags=re.S)
+
+
+class TestOutlookReadsItsOwnCopy:
+    """#496: Word ran an ``hr`` past the frame, and drew an inheriting link in its own blue."""
+
+    LINK = '<a href="https://example.com/c" style="{}">close</a>'
+
+    def test_a_rule_is_a_bordered_cell(self):
+        html = _render(TextBlock("<p>a</p><hr><p>b</p>"))
+        outlook = _as_outlook(html)
+        assert "<hr" not in outlook
+        assert f"border-top:1px solid {DEFAULT_THEME.palette.rule};" in outlook
+
+    def test_every_other_client_keeps_the_rule(self):
+        others = _as_others(_render(TextBlock("<p>a</p><hr><p>b</p>")))
+        assert re.search(r'<p>a</p><hr style="[^"]*"><p>b</p>', others)
+
+    @pytest.mark.parametrize("value", ["inherit", "currentColor", "unset", "INHERIT"])
+    def test_an_ambient_link_takes_the_themes_colour(self, value):
+        html = _render(
+            TextBlock(f"<p>{self.LINK.format(f'font-weight: bold; color: {value};')}</p>")
+        )
+        themed = self.LINK.format(f"font-weight: bold; color: {DEFAULT_THEME.palette.accent};")
+        assert themed in _as_outlook(html).replace("<!-->", "")
+        assert self.LINK.format(f"font-weight: bold; color: {value};") in _as_others(html)
+
+    def test_on_a_band_it_takes_the_grounds_type(self):
+        email = Email(FACTS)
+        link = TextBlock(f"<p>{self.LINK.format('color: inherit;')}</p>")
+        email.add_section(FullWidth(link, background_color="#1B2A38"))
+        assert self.LINK.format(f"color: {DEFAULT_THEME.text.on_dark};") in _as_outlook(
+            email.render()
+        )
+
+    @pytest.mark.parametrize("style", ["color: #112233;", "background-color: inherit;"])
+    def test_a_colour_word_reads_is_left_alone(self, style):
+        markup = f"<p>{self.LINK.format(style)}</p>"
+        assert f">{markup}</div>" in _render(TextBlock(markup))
+
+    def test_an_attribute_that_would_end_the_comment_gets_no_copy(self):
+        markup = '<p><a href="#" title="a --> b" style="color: inherit;">x</a></p>'
+        assert f">{markup}</div>" in _render(TextBlock(markup))
+
+    def test_an_authors_own_conditionals_are_never_nested(self):
+        html = _render(TextBlock("<!--[if mso]><p>o</p><![endif]--><hr>"))
+        assert "<!--[if mso]><p>o</p><![endif]--><hr style=" in html
+
+    def test_the_render_is_lint_clean(self):
+        html = _render(TextBlock(f"<p>{self.LINK.format('color: inherit;')}</p><hr>"))
+        assert errors(lint_html(html)) == []
+
+    def test_paper_carries_no_copy(self):
+        paper = PagedDocument({"firm_name": "F", "campaign_name": "C"})
+        paper.add_section(FullWidth(TextBlock(f"<p>{self.LINK.format('color: inherit;')}</p><hr>")))
+        html = paper.render()
+        assert "<hr style=" in html and self.LINK.format("color: inherit;") in html
+        assert "<!--[if" not in html

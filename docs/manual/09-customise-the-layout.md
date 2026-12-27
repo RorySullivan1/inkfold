@@ -242,7 +242,9 @@ Inside them, these tags take the theme's styles too:
 | `<a href>` | A link: the accent colour, underlined. On a dark section band, the band's text colour |
 | `<hr>` | A thin line in the theme's rule colour |
 
-A tag you give your own `style=` keeps it, and inkfold adds nothing to it. Changing the
+A tag you give your own `style=` keeps it, and inkfold adds nothing to it. The one exception is
+a link with `color: inherit`: classic Outlook cannot read that, so it alone is given the theme's
+link colour. Changing the
 theme, the density or the typefaces moves all of these with the rest of the email, and
 `spacing=` on the block moves the list indent (`prose_indent`), the gap after a heading,
 list or quotation (`prose_gap`), and the gap between list items (`prose_item_gap`).
@@ -259,7 +261,8 @@ heading at that level. Use `<h3>`, or start a new section with its own title.
   `display:flex`, `position` and `float`; it does not report padding or margins.
 - **Use a block instead** for a dividing line between sections (`Divider`), a boxed passage
   (`Callout`), a button (`Button`), or several blocks in one column (`Stack`). Outlook draws
-  an `<hr>` at its own weight, so a `Divider` is the line that looks the same everywhere.
+  an `<hr>` with its own `style=` at its own weight and past the edges of the email, so leave
+  an `<hr>` unstyled or use a `Divider`.
 
 ```python
 note = TextBlock(

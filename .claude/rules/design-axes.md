@@ -1192,6 +1192,16 @@ Gmail, a list's indent was each client's own, and a link was the client's blue.
 - **`h1` and `h2` are refused at construction, not demoted.** The section title owns those
   levels, a silent rewrite would hide that from the author, and refusing now leaves accepting
   later additive. The message names `h3`.
+- **Classic Outlook reads its own copy of two tags (#496), in an email only.** Word measured an
+  `hr` against the page, not its cell, so it ran past the frame; it now reads
+  `text/prose-rule-mso.html`, the `Divider`'s bordered cell at `prose_gap`. And Word cannot read
+  `color: inherit`, `currentColor` or `unset` on a link, and falls back to its own blue; it now
+  reads the author's tag with that keyword replaced by the theme's link colour, the ground's on a
+  band. The author still decides everywhere else: the original tag sits in `[if !mso]`, so with
+  comments stripped every moved golden is identical to the one before. The copy replaces the tag
+  rather than adding a fallback declaration, because whether Word keeps `color: #hex` when
+  `color: inherit` follows it is unknown. An author-styled `hr` is left alone and still runs wide.
+  Prose with conditional comments of its own gets no copies, since they do not nest.
 - **Not styled, deliberately**: `p`, `span` and `table`; a class does not exempt a tag. A raw `table`
   inside prose still meets the `table-role` lint rule; a layout inside prose is a `Columns` or
   a `Stack`.
