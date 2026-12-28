@@ -184,6 +184,18 @@ service = build("gmail", "v1", credentials=creds)   # your signed-in Google cred
 message_id = send_message(message, transport=GoogleApiTransport(service))
 ```
 
+For a whole list, use this connection instead. Google's own client can post an email again
+when the line drops, and this one never does:
+
+<!-- manual: skip -->
+```python
+from google.auth.transport.requests import AuthorizedSession   # pip install google-auth requests
+
+from inkfold.gmail import GmailSessionTransport
+
+transport = GmailSessionTransport(AuthorizedSession(creds))
+```
+
 ## How to send each person on a list their own version
 
 **When to use this:** the same report goes to many readers, each as a separate email, with
@@ -237,7 +249,7 @@ their name, client or figures in it.
    ```python
    from inkfold.delivery import send_batch
 
-   transport = GraphApiTransport(session)
+   transport = GraphApiTransport(session)   # for Gmail, GmailSessionTransport
    result = send_batch(
        readers,
        message_for,
@@ -261,6 +273,10 @@ everyone has theirs.
   `with config_override(batch_messages_per_minute=60):` around the call, where
   `config_override` comes from `inkfold.config`. Your provider's daily limit still applies.
 - Use a new `batch_id` and a new journal file for each issue.
+- Keep the journal file, and run the script from the same folder each time. The journal is how
+  inkfold knows who has been sent to, so without it a second run emails everyone again.
+- Leave `max_attempts` out of `send_message` in a batch. It would bring back retries that can
+  send twice.
 - The journal lists your readers' addresses. Store it where you would store the list.
 
 ## How to carry on after a batch stops

@@ -191,14 +191,19 @@ the contract documents, each reproduced by a probe; epic #418 closed them.
   apply the first answer to a second doubt and send twice.
 - **`TransportError.refused` means the message certainly went nowhere**, and defaults to false.
   `retry.is_refusal` sets it for the adapters: a 4xx, a 503 carrying `Retry-After` (Graph's
-  throttle), or a connection never made. Another 5xx, a timeout and a reset may each follow an
-  accepted message. A sender of your own that raises a plain `TransportError` is therefore safe
+  throttle), or a connection never made. Another 5xx, a timeout, a reset and a TLS error after the
+  handshake may each follow an accepted message; only `SSLCertVerificationError`, found inside the
+  exception `requests` wraps it in, proves nothing was sent. A sender of your own that raises a plain `TransportError` is therefore safe
   and pessimistic.
 - **The batch owns the retry ladder.** An adapter alone retries a timeout, which is a fair trade
   for one message and a possible duplicate for a list. The batch calls `send` under
   `retry_max_attempts=1` and repeats only a refusal marked `transient`, honouring
   `retry_after`. An explicit `max_attempts=` passed to `send_message` beats that override, so
   leave it unset inside a batch.
+- **A batch through Gmail takes `GmailSessionTransport`, not `GoogleApiTransport`.** `httplib2`
+  posts again by itself when a server hangs up without answering (`Http._conn_request`, whatever
+  `RETRIES` is), below anything inkfold can reach; a probe counted two POSTs for one call. The
+  session transport posts through `requests` or its like, which does not.
 - **It stops after `batch_max_consecutive_failures`**, so an expired token fails three
   recipients and not three thousand. A resumed run takes the untried first: otherwise three
   addresses that are always refused would stop it before it reached anyone new.

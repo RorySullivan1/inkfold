@@ -104,7 +104,8 @@ inkfold/
 │   ├── checks.py       — safe area and print resolution, at construction
 │   └── fit.py          — overflowing_panels(): the print engine says what clipped
 ├── gmail/              ← Gmail send adapter (consumes delivery; owns no credentials)
-│   └── sender.py       — GmailTransport protocol, GoogleApiTransport shim, send_message()
+│   └── sender.py       — GmailTransport protocol, GoogleApiTransport shim,
+│                         GmailSessionTransport (posts once, for a batch), send_message()
 ├── outlook/            ← Outlook send adapter over Microsoft Graph (same shape as gmail)
 │   ├── sender.py       — OutlookTransport protocol, GraphApiTransport shim, send_message()
 │   └── desktop.py      — create_draft(): classic Outlook's drafts through COM (#279)

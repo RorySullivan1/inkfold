@@ -8,16 +8,21 @@ duplicate is counted where a reader would see it and not where the batch records
 from __future__ import annotations
 
 import ast
+import http.client
+import http.server
 import json
 import os
 import re
+import ssl
 import subprocess
 import sys
+import threading
 from collections import Counter
 from email.message import EmailMessage
 from pathlib import Path
 
 import pytest
+import requests
 
 import inkfold.delivery
 from inkfold.builder import EmailBuilder, FullWidth, TextBlock
@@ -34,8 +39,10 @@ from inkfold.delivery import (
     send_batch,
 )
 from inkfold.delivery.message import to_wire_bytes
+from inkfold.delivery.retry import is_refusal
+from inkfold.gmail import GmailSessionTransport
 from inkfold.gmail import send_message as gmail_send
-from inkfold.outlook import GraphApiError
+from inkfold.outlook import GraphApiError, GraphApiTransport
 from inkfold.outlook import send_message as outlook_send
 
 READERS = tuple(
@@ -360,7 +367,10 @@ class TestStopping:
 class TestTheJournal:
     def test_its_format(self, run, tmp_path):
         run(_Mailbox({1: REFUSED}), READERS[:2])
-        lines = [json.loads(x) for x in (tmp_path / "batch.jsonl").read_text(encoding="utf-8").splitlines()]
+        lines = [
+            json.loads(x)
+            for x in (tmp_path / "batch.jsonl").read_text(encoding="utf-8").splitlines()
+        ]
         assert lines[0] == {"inkfold_journal": 1, "batch": ISSUE}
         assert [(x["to"], x["event"]) for x in lines[1:]] == [
             ("ann@example.com", "attempt"),
@@ -477,6 +487,125 @@ class TestThroughTheAdapters:
 
     def test_a_lasting_refusal_is_not(self, run, adapter):
         assert self._send(run, adapter, GraphApiError(400, "bad")) == (Status.REFUSED, 1)
+
+
+def _wrapped(outer: type[Exception], *inner: BaseException) -> BaseException:
+    """``outer`` around ``inner``, innermost last, as requests raises urllib3's failures."""
+    link: BaseException | None = None
+    for error in reversed(inner):
+        error.__cause__ = link
+        link = error
+    return outer(link)
+
+
+class TestWhatProvesNothingWasSent:
+    @pytest.mark.parametrize(
+        "error",
+        [
+            ssl.SSLCertVerificationError("self-signed"),
+            _wrapped(
+                requests.exceptions.SSLError,
+                Exception("MaxRetryError"),
+                ssl.SSLCertVerificationError("self-signed"),
+            ),
+            requests.exceptions.ConnectTimeout("connect"),
+            requests.exceptions.MissingSchema("no scheme"),
+        ],
+    )
+    def test_a_connection_never_made(self, error):
+        assert is_refusal(error, None)
+
+    @pytest.mark.parametrize(
+        "error",
+        [
+            ssl.SSLError("bad record mac"),
+            _wrapped(requests.exceptions.SSLError, ssl.SSLError("bad record mac")),
+            requests.exceptions.ReadTimeout("read"),
+            requests.exceptions.ConnectionError(ConnectionResetError()),
+        ],
+    )
+    def test_not_an_answer_that_was_lost(self, error):
+        assert not is_refusal(error, None)
+
+    def test_not_a_reconnection_that_failed_after_the_message_went(self):
+        # httplib2 posts, sees the server hang up, and is refused when it reconnects.
+        with pytest.raises(ConnectionRefusedError) as raised:
+            try:
+                raise http.client.RemoteDisconnected
+            except http.client.RemoteDisconnected:
+                raise ConnectionRefusedError  # noqa: B904 — the implicit context is the point
+        assert not is_refusal(raised.value, None)
+
+
+class _Server:
+    """A real socket that reads each POST whole, then answers with ``reply`` or hangs up."""
+
+    def __init__(self, reply: bytes) -> None:
+        self.reply = reply
+        self.paths: list[str] = []
+        outer = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):  # noqa: N802 - the stdlib's spelling
+                self.rfile.read(int(self.headers["Content-Length"]))
+                outer.paths.append(self.path)
+                self.wfile.write(outer.reply)
+                self.close_connection = True
+
+            def log_message(self, *args):
+                pass
+
+        self._server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self._server.server_port}"
+
+    def __enter__(self):
+        threading.Thread(target=self._server.serve_forever, args=(0.01,), daemon=True).start()
+        return self
+
+    def __exit__(self, *exc):
+        self._server.shutdown()
+        self._server.server_close()
+
+
+@pytest.fixture
+def session():
+    with requests.Session() as opened:
+        opened.trust_env = False  # no proxy between the test and its own server
+        yield opened
+
+
+ANSWERED = b'HTTP/1.1 200 OK\r\nContent-Length: 14\r\n\r\n{"id": "real"}'
+
+
+class TestOverARealSocket:
+    def test_a_server_that_hangs_up_was_posted_to_once(self, run, session):
+        with _Server(b"") as server:
+            transports = {
+                gmail_send: GmailSessionTransport(session, base_url=server.url),
+                outlook_send: GraphApiTransport(session, base_url=server.url),
+            }
+            for n, (adapter, transport) in enumerate(transports.items()):
+                reader = Recipient(f"r{n}@example.com", fields={"client": "x"})
+                result = run(lambda m, a=adapter, t=transport: a(m, transport=t), [reader])
+                assert result.outcomes[0].status is Status.IN_DOUBT
+        assert server.paths == ["/users/me/messages/send", "/me/sendMail"]
+
+    def test_gmails_answer_is_read(self, run, session):
+        with _Server(ANSWERED) as server:
+            transport = GmailSessionTransport(session, base_url=server.url)
+            result = run(lambda m: gmail_send(m, transport=transport), READERS[:1])
+        assert result.outcomes[0].message_id == "real"
+
+    def test_gmails_refusal_and_a_server_that_is_not_there(self, run, session):
+        limited = b'{"error": {"errors": [{"reason": "dailyLimitExceeded"}]}}'
+        head = b"HTTP/1.1 403 Forbidden\r\nContent-Length: %d\r\n\r\n" % len(limited)
+        with _Server(head + limited) as server:
+            transport = GmailSessionTransport(session, base_url=server.url)
+            with pytest.raises(TransportError, match="403") as raised:
+                gmail_send(_plain(READERS[0]), transport=transport)
+        assert raised.value.refused
+        result = run(lambda m: gmail_send(m, transport=transport), READERS[:1])
+        assert result.outcomes[0].status is Status.REFUSED  # the port is closed now
 
 
 def test_a_graph_503_is_a_refusal_only_with_a_retry_after(run):

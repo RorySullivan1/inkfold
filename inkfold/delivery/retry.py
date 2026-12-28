@@ -39,15 +39,25 @@ PERMANENT_ERROR_NAMES = frozenset(
     {"SSLError", "SSLCertVerificationError", "InvalidURL", "MissingSchema", "InvalidSchema"}
 )
 
-#: Failures raised before any byte of the message left: the permanent ones, and a
-#: connection that was never made. A timeout or a reset is not here, because the
-#: provider may have taken the message before the answer was lost.
-UNSENT_ERROR_NAMES = PERMANENT_ERROR_NAMES | {
-    "ConnectionRefusedError",
-    "ConnectTimeout",
-    "ServerNotFoundError",
-    "gaierror",
-}
+#: Failures raised before any byte of the message left: a bad URL, a certificate
+#: refused in the handshake, a connection never made. Not a timeout, a reset or a
+#: plain ``SSLError``: each can strike while the answer to a taken message is read.
+UNSENT_ERROR_NAMES = frozenset(
+    {
+        "SSLCertVerificationError",
+        "InvalidURL",
+        "MissingSchema",
+        "InvalidSchema",
+        "ConnectionRefusedError",
+        "ConnectTimeout",
+        "ServerNotFoundError",
+        "gaierror",
+    }
+)
+
+#: A server that hung up without answering. A client that then reconnects, as
+#: ``httplib2`` does, can fail to connect after it has already sent the message.
+_HUNG_UP_ERROR_NAMES = frozenset({"BadStatusLine", "ResponseNotReady"})
 
 
 def is_permanent_failure(exc: BaseException) -> bool:
@@ -64,7 +74,23 @@ def is_refusal(exc: BaseException, status: int | None, retry_after: float | None
     """
     if status is not None:
         return 400 <= status < 500 or (status == 503 and retry_after is not None)
-    return any(cls.__name__ in UNSENT_ERROR_NAMES for cls in type(exc).__mro__)
+    earlier: BaseException | None = exc
+    while earlier is not None:
+        if _is_named(earlier, _HUNG_UP_ERROR_NAMES):
+            return False
+        earlier = earlier.__context__
+    # requests wraps the failure that says so, and hands it over as an argument.
+    cause: BaseException | None = exc
+    while cause is not None:
+        if _is_named(cause, UNSENT_ERROR_NAMES):
+            return True
+        wrapped = cause.args[0] if cause.args else None
+        cause = cause.__cause__ or (wrapped if isinstance(wrapped, BaseException) else None)
+    return False
+
+
+def _is_named(exc: BaseException, names: frozenset[str]) -> bool:
+    return any(cls.__name__ in names for cls in type(exc).__mro__)
 
 
 def retry_with_backoff(

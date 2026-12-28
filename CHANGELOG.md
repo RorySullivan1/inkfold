@@ -14,6 +14,9 @@ long a deprecated public name survives.
   each recipient the message your function builds for them. A batch keeps a journal: run it again
   after a crash and nobody is sent to twice. A recipient whose send was never answered is reported
   as in doubt and left until `resolve_in_doubt` records what happened.
+- **`inkfold.gmail.GmailSessionTransport`** sends through an authorized `requests`-style session,
+  such as google-auth's, and posts each message once. Use it for a batch: `httplib2`, under
+  `GoogleApiTransport`, can post one again when the server hangs up.
 - **`Config.batch_messages_per_minute`** (30, Exchange Online's limit for a mailbox) and
   `Config.batch_max_consecutive_failures` (3).
 - **`TransportError.refused`, `.transient` and `.retry_after`**: whether the message certainly
