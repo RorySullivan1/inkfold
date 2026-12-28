@@ -2,7 +2,7 @@
 status: in-progress
 started: 2026-12-28
 branch: claude/project-thread-m27ub5
-pr:
+pr: https://github.com/RorySullivan1/inkfold/pull/516
 
 ## Goals
 - Roadmap epic 1.5: recipient lists and per-recipient personalisation.
