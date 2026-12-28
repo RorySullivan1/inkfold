@@ -33,8 +33,8 @@ One version is one roadmap epic and ships as one PR; the epic number from the do
 | v0.6.0  | 01 | 1.1 Report definition and the run CLI | shipped (PR #483) |
 | v0.7.0  | 01 | 1.2 Data binding and provenance | shipped (PR #485) |
 | v0.8.0  | 01 | 1.3 Three house email templates | shipped (PR #487) |
-| v0.9.0  | 01 | 1.4 Real-client verification | in-progress ← cursor |
-| v0.10.0 | 01 | 1.5 Distribution | planned |
+| v0.9.0  | 01 | 1.4 Real-client verification | in-progress (#496 awaits classic Outlook) |
+| v0.10.0 | 01 | 1.5 Distribution | in-progress ← cursor |
 | v0.11.0 | 01 | 1.6 Run archive | planned |
 | v0.12.0 | 01 | 1.7 Docs for outsiders | planned |
 | v0.13.0–v0.21.0 | 02 | 2.1–2.9 Research content model (9 epics, see STAGE.md) | planned (sketch) |

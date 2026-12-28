@@ -9,6 +9,16 @@ long a deprecated public name survives.
 
 ### Added
 
+- **Sending to a recipient list** (`inkfold.delivery`). `load_recipients("readers.csv")` checks a
+  list whole, `dry_run` writes one `.eml` per recipient and sends nothing, and `send_batch` sends
+  each recipient the message your function builds for them. A batch keeps a journal: run it again
+  after a crash and nobody is sent to twice. A recipient whose send was never answered is reported
+  as in doubt and left until `resolve_in_doubt` records what happened.
+- **`Config.batch_messages_per_minute`** (30, Exchange Online's limit for a mailbox) and
+  `Config.batch_max_consecutive_failures` (3).
+- **`TransportError.refused`, `.transient` and `.retry_after`**: whether the message certainly
+  went nowhere, whether that may pass, and the provider's own wait. `TransportError` is now
+  exported from `inkfold.delivery`.
 - **`Config.min_text_contrast`** (4.5, WCAG AA) and `inkfold.builder.filters.contrast_ratio`.
 - **House email templates** (`inkfold.house`): `DailyNote`, `WeeklyWrap` and
   `ResearchAnnouncement`, reports a firm subclasses, sets `house = House(...)` on, and feeds by

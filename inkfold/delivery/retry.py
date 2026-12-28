@@ -20,7 +20,13 @@ from typing import TypeVar
 
 from inkfold.config import get_config
 
-__all__ = ["PERMANENT_ERROR_NAMES", "is_permanent_failure", "retry_with_backoff"]
+__all__ = [
+    "PERMANENT_ERROR_NAMES",
+    "UNSENT_ERROR_NAMES",
+    "is_permanent_failure",
+    "is_refusal",
+    "retry_with_backoff",
+]
 
 T = TypeVar("T")
 
@@ -33,10 +39,32 @@ PERMANENT_ERROR_NAMES = frozenset(
     {"SSLError", "SSLCertVerificationError", "InvalidURL", "MissingSchema", "InvalidSchema"}
 )
 
+#: Failures raised before any byte of the message left: the permanent ones, and a
+#: connection that was never made. A timeout or a reset is not here, because the
+#: provider may have taken the message before the answer was lost.
+UNSENT_ERROR_NAMES = PERMANENT_ERROR_NAMES | {
+    "ConnectionRefusedError",
+    "ConnectTimeout",
+    "ServerNotFoundError",
+    "gaierror",
+}
+
 
 def is_permanent_failure(exc: BaseException) -> bool:
     """Whether ``exc`` is a failure no retry can heal; adapters check it before ``OSError``."""
     return any(cls.__name__ in PERMANENT_ERROR_NAMES for cls in type(exc).__mro__)
+
+
+def is_refusal(exc: BaseException, status: int | None, retry_after: float | None = None) -> bool:
+    """
+    Whether ``exc`` proves the provider did not take the message.
+
+    A 4xx answer does, and so does a 503 that says when to come back. Any other
+    5xx may come from a gateway in front of a server that accepted it.
+    """
+    if status is not None:
+        return 400 <= status < 500 or (status == 503 and retry_after is not None)
+    return any(cls.__name__ in UNSENT_ERROR_NAMES for cls in type(exc).__mro__)
 
 
 def retry_with_backoff(

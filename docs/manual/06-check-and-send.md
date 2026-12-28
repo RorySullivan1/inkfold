@@ -184,6 +184,115 @@ service = build("gmail", "v1", credentials=creds)   # your signed-in Google cred
 message_id = send_message(message, transport=GoogleApiTransport(service))
 ```
 
+## How to send each person on a list their own version
+
+**When to use this:** the same report goes to many readers, each as a separate email, with
+their name, client or figures in it.
+
+**Steps:**
+1. Keep the list in a CSV file saved as UTF-8. It needs an `email` column. A `name` column is
+   optional, and every other column is yours to use in the email:
+
+   ```text
+   email,name,client
+   ann@example.com,"Jones, Ann",Northgate Pension
+   bob@example.com,Bob Lee,Harbour Trust
+   ```
+
+2. Load it, and write a function that builds one reader's message:
+
+   ```python
+   from html import escape
+
+   from inkfold.delivery import dry_run, load_recipients
+
+   readers = load_recipients("readers.csv", required=("client",))
+
+   def message_for(reader):
+       email = (
+           EmailBuilder()
+           .metadata({
+               "email_subject": f"Rates Weekly for {reader['client']}",
+               "firm_name": "Acme Research",
+               "campaign_name": "Rates Weekly",
+               "preheader_text": "Ten-year yields rose six basis points.",
+           })
+           .section(FullWidth(TextBlock(f"<p>Prepared for {escape(reader['client'])}.</p>")))
+           .build()
+       )
+       return build_message(email, sender="research@example.com", to=reader.to)
+   ```
+
+3. Rehearse it. This writes one `.eml` file per reader and sends nothing:
+
+   ```python
+   dry_run(readers, message_for, "rehearsal")
+   ```
+
+4. Open a few of the files. When they are right, send the batch through the connection from
+   [Microsoft 365](#how-to-send-through-microsoft-365-outlook) or
+   [Gmail](#how-to-send-through-gmail):
+
+   <!-- manual: skip -->
+   ```python
+   from inkfold.delivery import send_batch
+
+   transport = GraphApiTransport(session)
+   result = send_batch(
+       readers,
+       message_for,
+       send=lambda message: send_message(message, transport=transport),
+       journal="journals/rates-2026-W52.jsonl",
+       batch_id="rates-2026-W52",
+   )
+   for outcome in result.outcomes:
+       print(outcome.recipient.address, outcome.status, outcome.detail)
+   ```
+
+**Result:** each reader gets one email, addressed to them alone. `result.complete` is true when
+everyone has theirs.
+
+**Notes:**
+- Escape a column's text with `escape` when it goes inside HTML, as above. A client called
+  "Smith & Co" breaks the markup otherwise.
+- Every message is built before the first is sent, so a bad row stops the batch with nobody
+  emailed. The error lists every bad row.
+- Emails go out at 30 a minute, the most Microsoft 365 allows one mailbox. To change it, put
+  `with config_override(batch_messages_per_minute=60):` around the call, where
+  `config_override` comes from `inkfold.config`. Your provider's daily limit still applies.
+- Use a new `batch_id` and a new journal file for each issue.
+- The journal lists your readers' addresses. Store it where you would store the list.
+
+## How to carry on after a batch stops
+
+**When to use this:** the computer went to sleep, the token expired, or the script was stopped
+half-way.
+
+Run the same script again, with the same `journal` and `batch_id`. Nobody already sent to is
+emailed twice. Each reader has one of these statuses:
+
+| Status | Meaning | On the next run |
+|---|---|---|
+| `sent`, `already sent` | Your provider accepted their email | Skipped |
+| `refused` | Your provider turned it down, and `detail` says why | Tried again |
+| `not tried` | The batch stopped first, after three failures in a row | Sent |
+| `in doubt` | The connection was lost before your provider answered | Skipped until you say |
+
+inkfold cannot know whether a reader in doubt got their email, so it does not guess. Look in
+your Sent Items, then record what you found and run the batch again:
+
+<!-- manual: skip -->
+```python
+from inkfold.delivery import resolve_in_doubt
+
+resolve_in_doubt(
+    "journals/rates-2026-W52.jsonl",
+    "rates-2026-W52",
+    received=["ann@example.com"],
+    not_received=["bob@example.com"],
+)
+```
+
 ## How to rehearse a send without sending
 
 `save_eml(message, "preview.eml")` writes exactly the bytes that would be sent. Open it in

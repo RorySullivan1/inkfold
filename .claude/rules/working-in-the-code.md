@@ -84,8 +84,11 @@ inkfold/
 │                         related nested), inside multipart/mixed with Attachments (#197) and
 │                         the attachment size budget (#198); to_wire_bytes(); save_eml()
 │   ├── retry.py        — retry_with_backoff(): shared policy, per-adapter classification
-│   └── exceptions.py   — DeliveryError / MessageError / TransportError (siblings of
-│                          EmailBuilderError)
+│   ├── recipients.py   — Recipient, load_recipients(): a CSV list, checked whole
+│   ├── batch.py        — dry_run(), send_batch(), resolve_in_doubt() (v0.10.0)
+│   ├── journal.py      — the locked JSON-lines file a batch resumes from
+│   └── exceptions.py   — DeliveryError / MessageError / TransportError and the batch's two
+│                          (siblings of EmailBuilderError)
 ├── email/              ← the email medium: the Gmail size constraint, the four slots
 ├── document/           ← the paged medium
 │   ├── medium.py       — PAGED_MEDIUM, paged_medium(page)

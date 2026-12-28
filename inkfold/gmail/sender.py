@@ -27,7 +27,7 @@ from typing import Any, Protocol
 
 from inkfold.delivery.exceptions import TransportError
 from inkfold.delivery.message import to_wire_bytes
-from inkfold.delivery.retry import is_permanent_failure, retry_with_backoff
+from inkfold.delivery.retry import is_permanent_failure, is_refusal, retry_with_backoff
 
 __all__ = ["GmailTransport", "GoogleApiTransport", "send_message"]
 
@@ -256,7 +256,11 @@ def send_message(
     except Exception as exc:
         status = _status_of(exc)
         detail = f" (HTTP {status})" if status is not None else ""
-        raise TransportError(f"Gmail refused the message{detail}: {exc}") from exc
+        raise TransportError(
+            f"Gmail refused the message{detail}: {exc}",
+            refused=is_refusal(exc, status),
+            transient=is_transient(exc),
+        ) from exc
 
     message_id = response.get("id") if isinstance(response, dict) else None
     if not message_id:

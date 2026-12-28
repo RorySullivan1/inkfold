@@ -11,9 +11,11 @@ and this package consumes both::
 :func:`~inkfold.delivery.message.build_message` is pure — no credentials, no
 network, no clock — so it is testable on its own. Sending belongs to the
 adapters (``inkfold.gmail``, ``inkfold.outlook``) that consume this message.
+:func:`~inkfold.delivery.batch.send_batch` calls one for a list of recipients.
 """
 
-from .exceptions import DeliveryError, MessageError
+from .batch import BatchResult, Outcome, Status, dry_run, resolve_in_doubt, send_batch
+from .exceptions import BatchError, DeliveryError, MessageError, RecipientError, TransportError
 from .message import (
     Attachment,
     RenderableEmail,
@@ -21,13 +23,25 @@ from .message import (
     collect_cid_references,
     save_eml,
 )
+from .recipients import Recipient, load_recipients
 
 __all__ = [
     "Attachment",
+    "BatchError",
+    "BatchResult",
     "DeliveryError",
     "MessageError",
+    "Outcome",
+    "Recipient",
+    "RecipientError",
     "RenderableEmail",
+    "Status",
+    "TransportError",
     "build_message",
     "collect_cid_references",
+    "dry_run",
+    "load_recipients",
+    "resolve_in_doubt",
     "save_eml",
+    "send_batch",
 ]

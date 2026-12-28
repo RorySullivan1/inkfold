@@ -40,6 +40,9 @@ OL_BY_VALUE = 1
 class BackendMissingError(TransportError):
     """Classic Outlook's COM surface is unavailable: not Windows, or no pywin32."""
 
+    def __init__(self, message: str) -> None:
+        super().__init__(message, refused=True)
+
 
 @dataclass(frozen=True)
 class _Part:

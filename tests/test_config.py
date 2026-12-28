@@ -219,6 +219,36 @@ class TestTheWiringIsLive:
             with pytest.raises(SizeError, match="per-image cap"):
                 EmailImage.inline(oversized, alt="Chart")
 
+    def test_the_batch_pace_and_stop_are_read_from_config(self, tmp_path, valid_metadata):
+        from inkfold.builder import EmailBuilder, FullWidth, TextBlock
+        from inkfold.delivery import Recipient, TransportError, build_message, send_batch
+
+        email = EmailBuilder().metadata(valid_metadata).section(FullWidth(TextBlock("Hi"))).build()
+
+        def refuse(message):
+            raise TransportError("no", refused=True)
+
+        waits: list[float] = []
+        with config_override(batch_messages_per_minute=60, batch_max_consecutive_failures=2):
+            result = send_batch(
+                [Recipient(f"r{n}@example.com") for n in range(4)],
+                lambda r: build_message(email, sender="d@example.com", to=r.to),
+                send=refuse,
+                journal=tmp_path / "j.jsonl",
+                batch_id="b",
+                sleep=waits.append,
+                clock=lambda: 0.0,
+            )
+        assert waits == [1.0]
+        assert result.stopped.startswith("2 recipients in a row")
+
+    @pytest.mark.parametrize(
+        "field", ["batch_messages_per_minute", "batch_max_consecutive_failures"]
+    )
+    def test_a_batch_limit_of_zero_is_refused(self, field):
+        with pytest.raises(ValueError, match=field):
+            Config(**{field: 0})
+
     def test_retry_ladder_is_read_from_config(self):
         waits: list[float] = []
 

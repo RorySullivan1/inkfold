@@ -132,7 +132,7 @@ Recorded as decisions, so they are not re-litigated as oversights:
 | `Bcc` header | It travels with the message and leaks the blind-copy list — an envelope concern for adapters |
 | Size re-check in assembly | `render()` already applied the 102 KB limit, and CID bytes cost *message* size, not HTML size; the wire budget (#424) is that cost |
 | OAuth flows in adapters | Deliberately the caller's; see rule 1 above |
-| Campaign management | No scheduling, recipient lists, batching or send-time analytics — this layer delivers one message to addressees the caller supplies |
+| Campaign management | No scheduling, subscriber management, bounce handling or send-time analytics. **Superseded in part (v0.10.0):** a recipient list, per-recipient messages and a resumable batch are in, because a report re-run each week goes to a list each week; see *A batch* below |
 | Open tracking / link rewriting | A product decision far beyond transport |
 | **Any compliance policy** | inkfold does not decide what an email must *say*. Disclaimer language, unsubscribe links and every other compliance question are the caller's judgement: the library cannot know whether an email is a commercial newsletter, an internal note or a receipt, and each answers differently — a library that guessed would be wrong for two of the three. What it guarantees instead is narrower and checkable: a region *variant* will not silently drop content the caller supplied (`REQUIRED_SLOTS`), and what renders is shape- and safety-valid (hex colours, URL schemes). `LinkRow(links=[])` and an empty `disclaimer` are both valid |
 | `Retry-After` as an HTTP-date | Legal but rare; degrades to the computed backoff instead of crashing |
@@ -170,6 +170,44 @@ the contract documents, each reproduced by a probe; epic #418 closed them.
 - **A draft's recipients are parsed, not split** (#423): `getaddresses` keeps the comma in a
   quoted display name, and each address goes to Outlook as `"name" <address>` or bare.
 - **The wire budget measures every message** (#424); `config.md` has it.
+
+## A batch: one message each, once (v0.10.0)
+
+`recipients.py` is the list, `batch.py` the run, `journal.py` the file it resumes from.
+
+- **`message_for(recipient)` is the whole of personalisation.** It returns a finished
+  `EmailMessage`, so a reader's own report, subject, attachment or header needs no new
+  parameter, and each message meets the size checks by itself. Substituting `{name}` in
+  rendered HTML was rejected: it escapes nothing and runs after every check. The batch refuses a
+  message whose To, Cc and Bcc name anyone but its recipient. A fixed Cc would also send that
+  person one copy a recipient.
+- **Everything is built once before anything is sent, then again to send.** A bad row is found
+  before the first reader has mail. Keeping the built messages instead could hold 20 MB each.
+- **The promise is at most once, not exactly once.** No client can have both when an answer is
+  lost. The journal gets an `attempt` line, on disk, before `send` is called, and `sent` or
+  `refused` after. An attempt with no answer is *in doubt*: it is reported, and never sent again
+  until `resolve_in_doubt` records what a person found out. That is a call and not a
+  `resend=` argument of `send_batch`, because a script run twice with the argument left in would
+  apply the first answer to a second doubt and send twice.
+- **`TransportError.refused` means the message certainly went nowhere**, and defaults to false.
+  `retry.is_refusal` sets it for the adapters: a 4xx, a 503 carrying `Retry-After` (Graph's
+  throttle), or a connection never made. Another 5xx, a timeout and a reset may each follow an
+  accepted message. A sender of your own that raises a plain `TransportError` is therefore safe
+  and pessimistic.
+- **The batch owns the retry ladder.** An adapter alone retries a timeout, which is a fair trade
+  for one message and a possible duplicate for a list. The batch calls `send` under
+  `retry_max_attempts=1` and repeats only a refusal marked `transient`, honouring
+  `retry_after`. An explicit `max_attempts=` passed to `send_message` beats that override, so
+  leave it unset inside a batch.
+- **It stops after `batch_max_consecutive_failures`**, so an expired token fails three
+  recipients and not three thousand. A resumed run takes the untried first: otherwise three
+  addresses that are always refused would stop it before it reached anyone new.
+- **The journal** is JSON lines: `{"inkfold_journal": 1, "batch": id}`, then
+  `{"to", "event", "at"}` with `id` or `detail`. The last line for an address wins. A torn final
+  line is cut, since nothing followed it; a damaged line elsewhere raises. A journal under
+  another `batch_id` raises, or this week's list would be skipped as last week's. The lock is the
+  system's (`flock`, `msvcrt.locking`), so a crash releases it. It holds addresses, so it
+  is personal data to be kept accordingly.
 
 ## A message is serialised once (#428)
 

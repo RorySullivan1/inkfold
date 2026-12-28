@@ -85,6 +85,12 @@ class Config:
     retry_max_delay: float = 30.0
     retry_max_hint_delay: float = 300.0
 
+    #: The most messages a batch hands over in a minute. Exchange Online's own limit
+    #: for one mailbox; `config.md` has the source.
+    batch_messages_per_minute: float = 30.0
+    #: How many recipients in a row may fail before a batch stops and leaves the rest.
+    batch_max_consecutive_failures: int = 3
+
     request_timeout_seconds: float | None = 30.0
     error_body_excerpt_chars: int = 500
 
@@ -164,6 +170,7 @@ class Config:
             "retry_initial_delay",
             "retry_max_delay",
             "retry_max_hint_delay",
+            "batch_messages_per_minute",
         ):
             value = getattr(self, name)
             if value <= 0:
@@ -193,6 +200,11 @@ class Config:
         if self.retry_max_attempts < 1:
             raise ValueError(
                 f"retry_max_attempts must be at least 1, got {self.retry_max_attempts}"
+            )
+        if self.batch_max_consecutive_failures < 1:
+            raise ValueError(
+                "batch_max_consecutive_failures must be at least 1, "
+                f"got {self.batch_max_consecutive_failures}"
             )
         if self.retry_backoff_factor < 1:
             raise ValueError(

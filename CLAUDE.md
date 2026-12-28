@@ -87,7 +87,7 @@ applies to and loads **only when a matching file is read** — so a session that
 | `digital-pdf.md` | `inkfold/pdf/**`, `inkfold/delivery/message.py`, the digital-PDF tests | The `PdfProfile` and its two presets, attachments and the message's size budget, metadata and determinism, the PDF/UA decision with its numbers, and why a screen PDF is not a medium |
 | `brochure.md` | `inkfold/brochure/**`, `templates/brochure/**`, the editorial partial | Folds, the panel, imposition, bleed and marks, the editorial primitives and each one's email degradation |
 | `deck.md` | `inkfold/deck/**`, `templates/deck/**`, the deck fixtures and tests | The slide against the panel and the page, the bands, numbering and parts, overflow, notes as a third projection, the `presentation` density and its measurements, and why there is no PowerPoint export |
-| `delivery.md` | `inkfold/delivery/`, `inkfold/gmail/`, `inkfold/outlook/` | MIME assembly, the adapter contract, the deliberate non-features, drafts in classic Outlook |
+| `delivery.md` | `inkfold/delivery/`, `inkfold/gmail/`, `inkfold/outlook/` | MIME assembly, the adapter contract, a batch and what its resume promises, the deliberate non-features, drafts in classic Outlook |
 | `qa-harness.md` | `qa/**`, `tests/**`, `inkfold/check/**` | Gallery, goldens, screenshots, lint and the shipped check, the preview CLI |
 | `config.md` | `inkfold/config.py` | The one frozen dataclass of tunable numbers |
 | `house.md` | `inkfold/house/**`, `inputs.py`, `report.py`, the house fixtures | The three house email templates, required inputs, and why each looks as it does (v0.8.0) |

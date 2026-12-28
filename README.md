@@ -1288,11 +1288,12 @@ form is the interface.
 ## Scope
 
 **In:** composing the document, rendering it for an email client, a page or a folded sheet,
-assembling the MIME message, transmitting it through Gmail or Microsoft Graph, printing it
+assembling the MIME message, transmitting it through Gmail or Microsoft Graph, to one reader or
+to a list with a message each, printing it
 to PDF, and attaching that PDF to an email.
 
 **Out, deliberately:** OAuth flows (the caller's, by design); campaign management — no
-scheduling, recipient lists, batching or send-time analytics; open tracking and link
+scheduling, subscriber management, bounce handling or send-time analytics; open tracking and link
 rewriting. On the paged side: no index, bibliography or list of figures, no multi-level
 numbering, and no DOCX or PPTX exporter — the library grows by media, not by portability,
 and an exporter that walks the tree is a second render path (the decision is on
@@ -1309,7 +1310,7 @@ inkfold/
 ├── document/     the paged medium: PagedDocument, Page, Cover, running boxes, back matter
 ├── brochure/     the folded medium: Brochure, Panel, the folds, imposition, print checks
 ├── deck/         the slide medium: Deck, Slide, dividers, title and closing slides, notes
-├── delivery/     transport-neutral MIME assembly + shared retry policy
+├── delivery/     transport-neutral MIME assembly, recipient lists and batches, shared retry policy
 ├── gmail/        Gmail send adapter
 ├── outlook/      Outlook send adapter over Microsoft Graph, and drafts in classic Outlook
 ├── check/        the portability check and `python -m inkfold.check`
