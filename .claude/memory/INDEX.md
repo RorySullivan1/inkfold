@@ -82,3 +82,4 @@
 - [2026-11-11] client-matrix — PR #499 merged; hosted fixture images served from main; v0.9.0 stays in-progress.
 - [2026-12-13] borders-contrast-h1 — #494 #497 #498 in one PR — sessions/2026-12-13-0845-borders-contrast-h1.md
 - [2026-12-13] alt-text-styled — #500, and screenshots now really block hosted images — sessions/2026-12-13-1354-alt-text-styled.md
+- [2026-12-27] outlook-prose — #496 fixed in markup, awaits a classic Outlook render — sessions/2026-12-27-2203-outlook-prose.md

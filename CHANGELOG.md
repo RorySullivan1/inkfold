@@ -89,6 +89,12 @@ long a deprecated public name survives.
   sets the label face, a size from the scale and an ink that reads on its ground, so a blocked
   masthead logo's alt text is light on the band rather than the client's large dark serif, and
   the footer mark's is set at the footer's size. An image that loads looks as before.
+- **In classic Outlook a rule in prose stays in its column, and an inheriting link takes the
+  theme's colour** (#496). Word drew an `<hr>` across the page, past the frame, and a link whose
+  own `style` said `color: inherit` in its default blue. An email now gives Outlook its own copy
+  of each: the bordered cell a `Divider` uses, and the link in the theme's link colour. Every
+  other client and paper read the markup they did before. An `<hr>` with its own `style` is
+  left as written.
 - **A masthead's department keeps its line without a logo.** With no logo beside it, a
   `department` broke at every word in every client: "Global Equity" set on two lines in the
   house templates (#508). It now takes its own width when the row has room, in `Banner` and

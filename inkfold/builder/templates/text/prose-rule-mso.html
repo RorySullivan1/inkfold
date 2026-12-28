@@ -1,0 +1,8 @@
+{#
+  PROSE RULE, OUTLOOK'S COPY (#496): what classic Outlook reads for an `hr` in prose.
+
+  Word draws an `hr` across the page, not the cell that holds it, and in its own
+  grey. This is the DIVIDER's bordered cell, `prose_gap` above and below. The
+  `prose` filter sets it in an `[if mso]` comment beside the `hr`, for an email only.
+#}
+<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"><tr><td style="padding:{{ size.component.prose_gap }}px 0;"><table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid {{ theme.palette.rule }}; font-size:0; line-height:0;" height="1">&nbsp;</td></tr></table></td></tr></table>
