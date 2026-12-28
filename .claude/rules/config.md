@@ -68,6 +68,11 @@ Rules the module holds to, each for a specific reason:
   transport and resolved at each send, never at construction: a transport built at start-up must
   see an override installed later, as the retry ladder around it does (#242).
 
+- **`batch_messages_per_minute` (v0.10.0), 30, is Exchange Online's limit for one mailbox**
+  ([service description](https://learn.microsoft.com/office365/servicedescriptions/exchange-online-service-description/exchange-online-limits)),
+  and half of what Gmail's API quota allows a user (6,000 units a minute at 100 a send). Neither
+  provider's daily limit is counted. `batch_max_consecutive_failures`, 3, is a judgment.
+
 **Adding a tunable**: add the field (with today's literal as its default, so nothing
 re-renders or re-retries differently), validate it in `__post_init__`, read it via
 `get_config()` at the use site, and add a case to `TestTheWiringIsLive` in

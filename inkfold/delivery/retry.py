@@ -20,7 +20,13 @@ from typing import TypeVar
 
 from inkfold.config import get_config
 
-__all__ = ["PERMANENT_ERROR_NAMES", "is_permanent_failure", "retry_with_backoff"]
+__all__ = [
+    "PERMANENT_ERROR_NAMES",
+    "UNSENT_ERROR_NAMES",
+    "is_permanent_failure",
+    "is_refusal",
+    "retry_with_backoff",
+]
 
 T = TypeVar("T")
 
@@ -33,10 +39,58 @@ PERMANENT_ERROR_NAMES = frozenset(
     {"SSLError", "SSLCertVerificationError", "InvalidURL", "MissingSchema", "InvalidSchema"}
 )
 
+#: Failures raised before any byte of the message left: a bad URL, a certificate
+#: refused in the handshake, a connection never made. Not a timeout, a reset or a
+#: plain ``SSLError``: each can strike while the answer to a taken message is read.
+UNSENT_ERROR_NAMES = frozenset(
+    {
+        "SSLCertVerificationError",
+        "InvalidURL",
+        "MissingSchema",
+        "InvalidSchema",
+        "ConnectionRefusedError",
+        "ConnectTimeout",
+        "ServerNotFoundError",
+        "gaierror",
+    }
+)
+
+#: A server that hung up without answering. A client that then reconnects, as
+#: ``httplib2`` does, can fail to connect after it has already sent the message.
+_HUNG_UP_ERROR_NAMES = frozenset({"BadStatusLine", "ResponseNotReady"})
+
 
 def is_permanent_failure(exc: BaseException) -> bool:
     """Whether ``exc`` is a failure no retry can heal; adapters check it before ``OSError``."""
     return any(cls.__name__ in PERMANENT_ERROR_NAMES for cls in type(exc).__mro__)
+
+
+def is_refusal(exc: BaseException, status: int | None, retry_after: float | None = None) -> bool:
+    """
+    Whether ``exc`` proves the provider did not take the message.
+
+    A 4xx answer does, and so does a 503 that says when to come back. Any other
+    5xx may come from a gateway in front of a server that accepted it.
+    """
+    if status is not None:
+        return 400 <= status < 500 or (status == 503 and retry_after is not None)
+    earlier: BaseException | None = exc
+    while earlier is not None:
+        if _is_named(earlier, _HUNG_UP_ERROR_NAMES):
+            return False
+        earlier = earlier.__context__
+    # requests wraps the failure that says so, and hands it over as an argument.
+    cause: BaseException | None = exc
+    while cause is not None:
+        if _is_named(cause, UNSENT_ERROR_NAMES):
+            return True
+        wrapped = cause.args[0] if cause.args else None
+        cause = cause.__cause__ or (wrapped if isinstance(wrapped, BaseException) else None)
+    return False
+
+
+def _is_named(exc: BaseException, names: frozenset[str]) -> bool:
+    return any(cls.__name__ in names for cls in type(exc).__mro__)
 
 
 def retry_with_backoff(

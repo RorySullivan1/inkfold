@@ -22,7 +22,7 @@ from urllib.parse import quote
 from inkfold.config import Config, get_config
 from inkfold.delivery.exceptions import TransportError
 from inkfold.delivery.message import to_wire_bytes
-from inkfold.delivery.retry import is_permanent_failure, retry_with_backoff
+from inkfold.delivery.retry import is_permanent_failure, is_refusal, retry_with_backoff
 
 __all__ = [
     "TRANSIENT_STATUSES",
@@ -338,4 +338,10 @@ def send_message(
     except Exception as exc:
         status = _status_of(exc)
         detail = f" (HTTP {status})" if status is not None else ""
-        raise TransportError(f"Microsoft Graph refused the message{detail}: {exc}") from exc
+        retry_after = retry_after_seconds(exc)
+        raise TransportError(
+            f"Microsoft Graph refused the message{detail}: {exc}",
+            refused=is_refusal(exc, status, retry_after),
+            transient=is_transient(exc),
+            retry_after=retry_after,
+        ) from exc

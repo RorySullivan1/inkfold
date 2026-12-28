@@ -15,6 +15,8 @@ dependency. See :mod:`inkfold.gmail.sender` for the reasoning and setup.
 
 from .sender import (
     TRANSIENT_STATUSES,
+    GmailApiError,
+    GmailSessionTransport,
     GmailTransport,
     GoogleApiTransport,
     is_transient,
@@ -23,6 +25,8 @@ from .sender import (
 
 __all__ = [
     "TRANSIENT_STATUSES",
+    "GmailApiError",
+    "GmailSessionTransport",
     "GmailTransport",
     "GoogleApiTransport",
     "is_transient",

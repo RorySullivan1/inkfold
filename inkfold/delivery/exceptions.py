@@ -41,4 +41,30 @@ class TransportError(DeliveryError):
     Distinct from :class:`MessageError` on purpose: a message that could not
     be built is the caller's data problem, while a message that could not be
     sent may well be worth retrying later with the exact same bytes.
+
+    ``refused`` is true only when the message certainly went nowhere, so
+    sending it again cannot deliver it twice; it is false whenever that is in
+    doubt. ``transient`` says a refusal may pass, and ``retry_after`` is the
+    provider's own wait in seconds.
     """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        refused: bool = False,
+        transient: bool = False,
+        retry_after: float | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.refused = refused
+        self.transient = transient
+        self.retry_after = retry_after
+
+
+class RecipientError(DeliveryError):
+    """Raised for a recipient list that cannot be sent to: a bad address, a repeat, a gap."""
+
+
+class BatchError(DeliveryError):
+    """Raised when a batch cannot start, resume or go on; its journal stays good to resume from."""

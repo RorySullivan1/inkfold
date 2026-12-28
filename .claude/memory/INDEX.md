@@ -9,7 +9,7 @@
   #219 DOCX, #300 PPTX not planned. The prose baseline is 43, may only shrink.
 - **The roadmap is live** in `.meta/roadmap/` (5 stages), surfaced by `roadmap_status`; mapped in sessions/2026-10-27-0312-roadmap-mapping.md.
   Shipped: v0.2.0–v0.4.1 charter, reference reports, renames (#477–#480); v0.5.0 on PyPI (#481); v0.6.0 `Report`, `inkfold.run` (#483);
-  v0.7.0 inputs, provenance (#485); v0.8.0 `inkfold.house` (#487). Cursor v0.9.0: #489–#493, #508 done; #493 seen whole in Outlook.
+  v0.7.0 inputs, provenance (#485); v0.8.0 `inkfold.house` (#487). v0.9.0 waits on #496 in Outlook; cursor v0.10.0.
 
 ## Decisions        (append-only; supersede, never delete)
 - Older entries, and epic #157's, are in sessions/ARCHIVE-2026.md.
@@ -44,6 +44,9 @@
   the masthead title is the `h1` (#498)** — `design-axes.md`, `builder-architecture.md`
 - [2026-12-13] **Every `img` styles its alt text (`alt_type`, ink per ground); `qa.screenshots` blocked nothing under
   Playwright 1.62 until #500** — `design-axes.md`, `qa-harness.md`
+
+- [2026-12-28] **A batch promises at most once: an unanswered send is in doubt and never repeated until
+  `resolve_in_doubt`; the batch owns the retry ladder, not the adapter (v0.10.0)** — `delivery.md`
 
 ## Threads          (open items; remove when closed)
 - **The first outside user is not yet named** (a colleague or team); needed before Gate 1 — `.meta/roadmap/INDEX.md`.
@@ -83,3 +86,4 @@
 - [2026-12-13] borders-contrast-h1 — #494 #497 #498 in one PR — sessions/2026-12-13-0845-borders-contrast-h1.md
 - [2026-12-13] alt-text-styled — #500, and screenshots now really block hosted images — sessions/2026-12-13-1354-alt-text-styled.md
 - [2026-12-27] outlook-prose — #496 fixed in markup, awaits a classic Outlook render — sessions/2026-12-27-2203-outlook-prose.md
+- [2026-12-28] recipient-lists — v0.10.0 built; v0.9.0 still open on #496 — sessions/2026-12-28-0045-recipient-lists.md

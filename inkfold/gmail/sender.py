@@ -24,12 +24,23 @@ import time
 from collections.abc import Callable
 from email.message import EmailMessage
 from typing import Any, Protocol
+from urllib.parse import quote
 
+from inkfold.config import get_config
 from inkfold.delivery.exceptions import TransportError
 from inkfold.delivery.message import to_wire_bytes
-from inkfold.delivery.retry import is_permanent_failure, retry_with_backoff
+from inkfold.delivery.retry import is_permanent_failure, is_refusal, retry_with_backoff
 
-__all__ = ["GmailTransport", "GoogleApiTransport", "send_message"]
+__all__ = [
+    "GmailApiError",
+    "GmailSessionTransport",
+    "GmailTransport",
+    "GoogleApiTransport",
+    "send_message",
+]
+
+#: The Gmail API's service root.
+GMAIL_BASE_URL = "https://gmail.googleapis.com/gmail/v1"
 
 #: Gmail statuses worth a second attempt: rate limiting and the 5xx family.
 #: Everything else — 400 malformed, 401 unauthenticated, 404 unknown user —
@@ -72,6 +83,10 @@ class GoogleApiTransport:
         service = build("gmail", "v1", credentials=creds)
         transport = GoogleApiTransport(service)
 
+    For one message, not a batch: ``httplib2``, which the service sends through,
+    posts again by itself when the server hangs up without answering, so a
+    message can go twice. :class:`GmailSessionTransport` posts once.
+
     Args:
         service: An authorized Gmail API service resource.
     """
@@ -82,6 +97,42 @@ class GoogleApiTransport:
     def send_raw(self, raw_message: str, *, user_id: str = "me") -> dict[str, Any]:
         request = self._service.users().messages().send(userId=user_id, body={"raw": raw_message})
         result: dict[str, Any] = request.execute()
+        return result
+
+
+class GmailApiError(Exception):
+    """A non-success answer from Gmail, with the status and body the retry policy reads."""
+
+    def __init__(self, status_code: int, message: str, content: bytes = b"") -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.content = content
+
+
+class GmailSessionTransport:
+    """
+    Sends through an authorized HTTP session, posting each message exactly once.
+
+    The transport for a batch. ``session`` is anything with ``requests``' ``post``
+    that already carries credentials, such as google-auth's ``AuthorizedSession``.
+    """
+
+    def __init__(self, session: Any, *, base_url: str = GMAIL_BASE_URL) -> None:
+        self._session = session
+        self._base_url = base_url.rstrip("/")
+
+    def send_raw(self, raw_message: str, *, user_id: str = "me") -> dict[str, Any]:
+        config = get_config()
+        response = self._session.post(
+            f"{self._base_url}/users/{quote(user_id, safe='')}/messages/send",
+            json={"raw": raw_message},
+            timeout=config.request_timeout_seconds,
+        )
+        status = int(response.status_code)
+        if status != 200:
+            excerpt = str(response.text)[: config.error_body_excerpt_chars]
+            raise GmailApiError(status, f"Gmail returned {status}: {excerpt}", response.content)
+        result: dict[str, Any] = response.json()
         return result
 
 
@@ -256,7 +307,11 @@ def send_message(
     except Exception as exc:
         status = _status_of(exc)
         detail = f" (HTTP {status})" if status is not None else ""
-        raise TransportError(f"Gmail refused the message{detail}: {exc}") from exc
+        raise TransportError(
+            f"Gmail refused the message{detail}: {exc}",
+            refused=is_refusal(exc, status),
+            transient=is_transient(exc),
+        ) from exc
 
     message_id = response.get("id") if isinstance(response, dict) else None
     if not message_id:
